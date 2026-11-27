@@ -1,4 +1,6 @@
 // `bun run merge:upstream <tag>`: merges an OpenCode tag (never a rebase) and keeps Dessein's deletions.
+import { readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
 
 export type MergeResult = {
   /** "merged": the merge commit exists. "conflicts": the merge is left open for a manual resolution. */
@@ -50,7 +52,36 @@ function insideRemovedFolder(git: Git, base: string, file: string) {
   return false
 }
 
-export async function mergeTag(input: { root: string; tag: string }): Promise<MergeResult> {
+/** True when our side of the file is byte-identical to the previous upstream tag's. */
+function untouchedSince(git: Git, previous: string, file: string) {
+  return git(["diff", "--quiet", previous, "HEAD", "--", file]).code === 0
+}
+
+const versionLine = /^\s*"version": "[^"]*",?$/
+const conflictHunk = /^<<<<<<< [^\n]*\n([^\n]*)\n=======\n([^\n]*)\n>>>>>>> [^\n]*\n/gm
+
+/**
+ * Resolves a package.json whose only conflicts are its "version" line (upstream bumps it on every release)
+ * with upstream's number. Returns false, leaving the file as it is, when any other line conflicts.
+ */
+function takeUpstreamVersion(file: string) {
+  const text = readFileSync(file, "utf8")
+  let other = false
+  const resolved = text.replace(conflictHunk, (_hunk, ours: string, theirs: string) => {
+    if (!versionLine.test(ours) || !versionLine.test(theirs)) other = true
+    return `${theirs}\n`
+  })
+  if (other || resolved.includes("<<<<<<< ")) return false
+  writeFileSync(file, resolved)
+  return true
+}
+
+export async function mergeTag(input: {
+  root: string
+  tag: string
+  /** The upstream tag merged last; files Dessein never changed since then take the new tag's version. */
+  previous?: string
+}): Promise<MergeResult> {
   const git = gitIn(input.root)
   const message = `merge: OpenCode ${input.tag}`
   const base = must(git, ["merge-base", "HEAD", input.tag]).trim()
@@ -72,6 +103,18 @@ export async function mergeTag(input: { root: string; tag: string }): Promise<Me
     keptDeletions.push(file)
   }
   keptDeletions.sort()
+
+  // Upstream tags releases on side commits, so files we never touched can still conflict.
+  for (const entry of unmerged(git)) {
+    if (input.previous === undefined || entry.code !== "UU") continue
+    if (!untouchedSince(git, input.previous, entry.file)) continue
+    must(git, ["checkout", "--theirs", "--", entry.file])
+    must(git, ["add", "--", entry.file])
+  }
+  for (const entry of unmerged(git)) {
+    if (entry.code !== "UU" || path.basename(entry.file) !== "package.json") continue
+    if (takeUpstreamVersion(path.join(input.root, entry.file))) must(git, ["add", "--", entry.file])
+  }
 
   const conflicts = unmerged(git).map((entry) => entry.file)
   if (conflicts.length > 0) return { status: "conflicts", keptDeletions, conflicts }

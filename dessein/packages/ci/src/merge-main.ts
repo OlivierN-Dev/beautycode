@@ -8,7 +8,12 @@ if (tag === undefined || !/^v\d+\.\d+\.\d+$/.test(tag)) {
   process.exit(2)
 }
 
-const result = await mergeTag({ root, tag })
+// The fork's base is an upstream tag, so the newest `v*` tag reachable from HEAD is the one merged last.
+const describe = Bun.spawnSync(["git", "describe", "--tags", "--abbrev=0", "--match", "v*", "HEAD"], { cwd: root })
+const previous = describe.exitCode === 0 ? describe.stdout.toString().trim() : undefined
+console.log(`merge: ${previous ?? "no previous tag"} -> ${tag}`)
+
+const result = await mergeTag({ root, tag, ...(previous === undefined ? {} : { previous }) })
 console.log(`merge: kept ${result.keptDeletions.length} Dessein deletion(s) upstream had changed`)
 for (const file of result.keptDeletions) console.log(`  kept deleted: ${file}`)
 if (result.status === "merged") {

@@ -44,6 +44,10 @@ function repository(base: Record<string, string>) {
       git(root, "tag", tag)
       git(root, "checkout", "-q", "main")
     },
+    /** Upstream tags releases on side commits: our branch starts from a tag, not from the base. */
+    forkFrom(tag: string) {
+      git(root, "checkout", "-q", "-B", "main", tag)
+    },
     ours(change: (root: string) => void) {
       change(root)
       git(root, "add", "-A")
@@ -118,5 +122,34 @@ describe("merge of an upstream tag", () => {
 
     await expect(mergeTag({ root: repo.root, tag: "v2" })).rejects.toThrow(/would be overwritten/)
     expect(existsSync(path.join(repo.root, ".git/MERGE_HEAD"))).toBe(false)
+  })
+
+  test("takes upstream's version of a file Dessein left as it was at the previous tag", async () => {
+    const repo = repository({ "CHANGELOG.md": "# Changes\n", "packages/core/index.ts": "core\n" })
+    repo.upstream("v1", (root) => write(root, "CHANGELOG.md", "# Changes\n\n## v1\n"))
+    repo.upstream("v2", (root) => write(root, "CHANGELOG.md", "# Changes\n\n## v2\n\n## v1 (reworded)\n"))
+    repo.forkFrom("v1")
+    repo.ours((root) => write(root, "packages/core/index.ts", "core, ours\n"))
+
+    const result = await mergeTag({ root: repo.root, tag: "v2", previous: "v1" })
+
+    expect(result).toEqual({ status: "merged", keptDeletions: [], conflicts: [] })
+    expect(readFileSync(path.join(repo.root, "CHANGELOG.md"), "utf8")).toBe("# Changes\n\n## v2\n\n## v1 (reworded)\n")
+    expect(readFileSync(path.join(repo.root, "packages/core/index.ts"), "utf8")).toBe("core, ours\n")
+  })
+
+  test("takes upstream's version number in a package.json Dessein changed elsewhere", async () => {
+    const manifest = (version: string, bin: string) =>
+      `{\n  "name": "cli",\n  "version": "${version}",\n  "type": "module",\n  "license": "MIT",\n  "bin": "${bin}"\n}\n`
+    const repo = repository({ "packages/cli/package.json": manifest("0.0.0", "opencode") })
+    repo.upstream("v1", (root) => write(root, "packages/cli/package.json", manifest("1.0.0", "opencode")))
+    repo.upstream("v2", (root) => write(root, "packages/cli/package.json", manifest("2.0.0", "opencode")))
+    repo.forkFrom("v1")
+    repo.ours((root) => write(root, "packages/cli/package.json", manifest("1.0.0", "dessein")))
+
+    const result = await mergeTag({ root: repo.root, tag: "v2", previous: "v1" })
+
+    expect(result).toEqual({ status: "merged", keptDeletions: [], conflicts: [] })
+    expect(readFileSync(path.join(repo.root, "packages/cli/package.json"), "utf8")).toBe(manifest("2.0.0", "dessein"))
   })
 })
