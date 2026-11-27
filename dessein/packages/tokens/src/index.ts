@@ -2,3 +2,5 @@
 export { contrastRatio, relativeLuminance } from "./contrast"
 export { parseTokens, tokenTypes } from "./parse"
 export type { Json, ParseResult, Token, TokenError, TokenType } from "./parse"
+export { checkPalette, requiredRatio } from "./palette"
+export type { ContrastUse, PalettePair, PaletteResult, PairVerdict } from "./palette"
