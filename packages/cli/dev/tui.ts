@@ -45,7 +45,7 @@ export const run: Run = Effect.fn("Tui.vite")(function* (input: Parameters<Run>[
   const server = yield* Effect.acquireRelease(
     Effect.tryPromise(() =>
       createServer({
-        root: path.resolve(import.meta.dirname, "../../tui"),
+        root: path.resolve(import.meta.dirname, "../../../dessein/packages/tui"),
         configFile: false,
         appType: "custom",
         clearScreen: false,
@@ -68,7 +68,7 @@ export const run: Run = Effect.fn("Tui.vite")(function* (input: Parameters<Run>[
               if (importer === path.join(import.meta.dirname, "route.tsx")) return
               if (!source.endsWith("/route") && !source.endsWith("/route.tsx")) return
               const resolved = await this.resolve(source, importer, { skipSelf: true })
-              if (resolved?.id === path.resolve(import.meta.dirname, "../../tui/src/context/route.tsx"))
+              if (resolved?.id === path.resolve(import.meta.dirname, "../../../dessein/packages/tui/src/context/route.tsx"))
                 return path.join(import.meta.dirname, "route.tsx")
             },
             load(id) {

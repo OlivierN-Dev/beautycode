@@ -1,7 +1,7 @@
 import type { Effect, Fiber, FileSystem } from "effect"
-import type { TuiInput } from "@opencode/tui"
+import type { TuiInput } from "@dessein/tui"
 import type { Global } from "@opencode/util/global"
-import type { Route } from "../../tui/src/context/route"
+import type { Route } from "../../../dessein/packages/tui/src/context/route"
 
 export type Run = (input: TuiInput) => Effect.Effect<void, unknown, Global.Service | FileSystem.FileSystem>
 

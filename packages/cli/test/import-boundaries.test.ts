@@ -26,8 +26,8 @@ describe("CLI frontend import boundaries", () => {
   })
 
   test("exposes only the intentional package entrypoints", async () => {
-    const mini = await import("@opencode/tui/mini")
-    const tool = await import("@opencode/tui/mini/tool")
+    const mini = await import("@dessein/tui/mini")
+    const tool = await import("@dessein/tui/mini/tool")
     const cli = await Bun.file(path.join(root, "packages/cli/package.json")).json()
 
     expect(Object.keys(mini).sort()).toEqual(["runMiniFrontend"])
@@ -44,34 +44,34 @@ describe("CLI frontend import boundaries", () => {
     const run = await bundleInputs("packages/cli/src/commands/handlers/run.ts")
     expect(run).toContain("packages/cli/src/run/run.ts")
     expect(run).toContain("packages/cli/src/util/error.ts")
-    expect(run).toContain("packages/tui/src/mini/tool.ts")
+    expect(run).toContain("dessein/packages/tui/src/mini/tool.ts")
     expect(run).not.toContain("packages/cli/src/ui/prompt.ts")
-    expect(run).not.toContain("packages/tui/src/mini/runtime.ts")
-    expect(run).not.toContain("packages/tui/src/mini/runtime.lifecycle.ts")
-    expect(run).not.toContain("packages/tui/src/mini/footer.ts")
-    expect(run).not.toContain("packages/tui/src/mini/scrollback.surface.ts")
-    expect(run).not.toContain("packages/tui/src/runtime.tsx")
+    expect(run).not.toContain("dessein/packages/tui/src/mini/runtime.ts")
+    expect(run).not.toContain("dessein/packages/tui/src/mini/runtime.lifecycle.ts")
+    expect(run).not.toContain("dessein/packages/tui/src/mini/footer.ts")
+    expect(run).not.toContain("dessein/packages/tui/src/mini/scrollback.surface.ts")
+    expect(run).not.toContain("dessein/packages/tui/src/runtime.tsx")
 
     const mini = await bundleInputs("packages/cli/src/commands/handlers/mini.ts")
     expect(mini).toContain("packages/cli/src/mini.ts")
-    expect(mini).toContain("packages/tui/src/mini/index.ts")
-    expect(mini).toContain("packages/tui/src/mini/runtime.ts")
+    expect(mini).toContain("dessein/packages/tui/src/mini/index.ts")
+    expect(mini).toContain("dessein/packages/tui/src/mini/runtime.ts")
     expect(mini).not.toContain("packages/cli/src/run/run.ts")
     expect(mini).not.toContain("packages/cli/src/run/noninteractive.ts")
     expect(mini).not.toContain("packages/cli/src/run/ui.ts")
-    expect(mini).not.toContain("packages/tui/src/runtime.tsx")
+    expect(mini).not.toContain("dessein/packages/tui/src/runtime.tsx")
   })
 
   test("keeps TUI Mini independent from Core, Server, and CLI", async () => {
     const glob = new Bun.Glob("**/*.{ts,tsx}")
     const imports: string[] = []
-    for await (const file of glob.scan({ cwd: path.join(root, "packages/tui/src/mini") })) {
-      const source = await Bun.file(path.join(root, "packages/tui/src/mini", file)).text()
+    for await (const file of glob.scan({ cwd: path.join(root, "dessein/packages/tui/src/mini") })) {
+      const source = await Bun.file(path.join(root, "dessein/packages/tui/src/mini", file)).text()
       if (/["']@opencode\/(?:core|server|cli)(?:\/[^"']*)?["']/.test(source)) imports.push(file)
     }
     expect(imports).toEqual([])
 
-    const graph = await bundleInputs("packages/tui/src/mini/index.ts")
+    const graph = await bundleInputs("dessein/packages/tui/src/mini/index.ts")
     expect(graph.filter((file) => file.startsWith("packages/core/"))).toEqual([])
     expect(graph.filter((file) => file.startsWith("packages/cli/") || file.startsWith("packages/server/"))).toEqual([])
   })
