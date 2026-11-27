@@ -3,6 +3,7 @@ import type { SessionContext } from "@opencode/plugin/effect/session"
 import { Effect } from "effect"
 import { defaultAgent, disabled, files, find, hidden } from "./agents"
 import { layers } from "./context"
+import { memoryUses, projectMemory, withoutProjectInstructions } from "./context/memory"
 import { Definition } from "./rpc"
 import { store } from "./state"
 import { empty } from "./state/schema"
@@ -26,6 +27,8 @@ export const Plugin = define({
         editor.update(file.id, (item) => {
           item.description = file.description
           item.mode = file.mode
+          // After any rule already there, so the prompt file's restrictions win; the user's config still comes after.
+          item.permissions.push(...file.permissions)
           // `system` stays empty: a non-empty one replaces OpenCode's base and model-family prompts.
           delete item.system
         })
@@ -52,11 +55,32 @@ export const Plugin = define({
     // before OpenCode's own instructions (project files, date, environment), so the cached prefix stays the longest.
     // On v2.4.2 they move to the agent's `instructions` field (ARCHITECTURE.md, "Assemblage des prompts").
     // The temperature is set here too: OpenCode does not send an agent's `request.body` to the model.
+    // The model's context window, read from the catalog (Q19). A model the catalog cannot answer for counts as large:
+    // OpenCode itself gives unknown models 200k tokens.
+    const contextOf = (model: SessionContext["model"]) =>
+      ctx.model.list({ location: { directory: ctx.location.directory } }).pipe(
+        Effect.map(
+          (models) =>
+            models.data.find((info) => info.providerID === model.providerID && info.id === model.id)?.limit.context,
+        ),
+        Effect.orElseSucceed(() => undefined),
+        Effect.map((context) => (context === undefined || context <= 0 ? Number.POSITIVE_INFINITY : context)),
+      )
+
+    // Layer 4 (project memory) goes last, after OpenCode's instructions: it changes the most between calls. The
+    // project's `AGENTS.md` stays where OpenCode puts it (its instructions part, which also follows its edits during
+    // the session) and is removed for the agents PROMPTS.md §3 does not list it for.
     yield* ctx.session.hook("context", (event: SessionContext) =>
-      Effect.sync(() => {
+      Effect.gen(function* () {
         const agent = find(event.agent)
         if (!agent) return
-        event.system.splice(1, 0, ...layers(agent).map((text) => ({ type: "text" as const, text })))
+        const contextTokens = yield* contextOf(event.model)
+        event.system.splice(1, 0, ...layers(agent, contextTokens).map((text) => ({ type: "text" as const, text })))
+        if (!memoryUses[agent.id].agentsMd) withoutProjectInstructions(event.system)
+        const memory = yield* Effect.tryPromise(() => projectMemory(ctx.location.directory, agent.id)).pipe(
+          Effect.catch((error) => Effect.logWarning("Dessein: project memory not read", error).pipe(Effect.as(undefined))),
+        )
+        if (memory !== undefined) event.system.push({ type: "text", text: memory })
         if (agent.temperature !== undefined && event.options.temperature === undefined)
           event.options.temperature = agent.temperature
       }),
