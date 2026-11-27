@@ -9,5 +9,5 @@
     "noUncheckedIndexedAccess": false,
     "noUnusedLocals": true
   },
-  "references": [{ "path": "../core" }]
+  "references": [{ "path": "../../../packages/core" }]
 }
