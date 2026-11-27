@@ -2,9 +2,9 @@
 import { BoxRenderable, TextAttributes } from "@opentui/core"
 import { Portal, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { onCleanup, onMount } from "solid-js"
-import { useTheme } from "../../tui/src/context/theme"
-import { Dialog } from "../../tui/src/ui/dialog"
-import { Keymap } from "../../tui/src/context/keymap"
+import { useTheme } from "../../../dessein/packages/tui/src/context/theme"
+import { Dialog } from "../../../dessein/packages/tui/src/ui/dialog"
+import { Keymap } from "../../../dessein/packages/tui/src/context/keymap"
 
 export function ErrorOverlay(props: { component: string; error: unknown; onClose: () => void }) {
   const renderer = useRenderer()
