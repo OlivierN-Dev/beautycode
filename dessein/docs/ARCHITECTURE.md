@@ -55,7 +55,8 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Besoin | Mécanisme | Patch ? |
 | --- | --- | --- |
 | Déclarer nos agents, l'agent par défaut | `ctx.agent.transform` (`update`, `default`, `remove`) | Non |
-| Prompt de l'agent + règles | Champ `instructions` de l'agent, ajouté après le prompt de base. On laisse `system` vide : il remplacerait le prompt de base | Non |
+| Prompt de l'agent + règles | Sur v2.4.1 : `ctx.session.hook("context")`, qui insère le prompt de l'agent puis ses règles juste après le prompt de base (première partie de `system[]`), avant les instructions d'OpenCode (fichiers du projet, date, environnement). On laisse `system` vide : il remplacerait le prompt de base. Le champ `instructions` de l'agent n'existe qu'à partir de v2.4.2 : on y passe lors de cette fusion (tâche 15). Décision de l'utilisateur du 27 novembre 2026 | Non |
+| Température de l'agent | Sur v2.4.1, `request.body` d'un agent n'est pas envoyé au modèle : le hook `context` pose `options.temperature` (si rien d'autre ne l'a fixée) | Non |
 | Mémoire du projet par agent | `ctx.session.hook("context")` (modifie `system[]`, connaît l'agent) | Non |
 | Outils Dessein | `ctx.tool.transform` ; un résultat peut contenir des fichiers `data:image/...` que le modèle reçoit en image | Non |
 | Lint après chaque écriture | `ctx.tool.hook("execute.after")` sur les outils d'édition | Non |
@@ -64,7 +65,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Captures pour le critic | L'outil de délégation n'accepte que du texte. Les outils `critique` et `code_review` du plugin créent la session enfant (`session.create` avec `parentID`), envoient le message assemblé avec les captures en pièces jointes (`PromptInput.files`), attendent la fin et valident le JSON | Non |
 | Capacités des modèles | `ctx.model.list()` : `capabilities.tools`, `input` (image), `limit.context`, `cost` | Non |
 | Budget | `ctx.event.subscribe` sur `session.usage.*` / `session.step.ended`, puis `ctx.session.interrupt` | Non |
-| Plugin toujours chargé | Plugin interne | Oui (#7) |
+| Plugin toujours chargé | Plugin interne d'id `dessein`, dans `post` avant `opencode.config.agent` (la config de l'utilisateur s'applique à nos agents) ; désactivable par `"plugins": ["-dessein"]`. Prompts et règles importés en texte (`with { type: "text" }`), donc intégrés au binaire | Oui (#7) |
 
 ## Parcours d'une demande
 
@@ -126,7 +127,8 @@ Version figée ; modifications du cœur seulement si un plugin ne peut pas faire
 - **Contrat** (`dessein/packages/contract-tests`) : hôte `@opencode/sdk` dans le processus, avec notre plugin, une base en mémoire, un dossier de projet temporaire et un modèle simulé. Vérifie agent par défaut, agents absents, ordre des couches du prompt, outils, événements RPC, pièces jointes de la session du critic, aucune requête réseau au démarrage hormis le catalogue.
   - **Modèle simulé (choix de la tâche 1.8)** : un faux fournisseur compatible OpenAI (paquet `@opencode/ai/providers/openai-compatible`, `baseURL` en `.invalid`), répondu par l'option `fetch` de l'hôte, sans socket ni port. Les tours sont scriptés (texte, appels d'outils) et chaque requête reçue est gardée en entier (parties système, messages, outils). L'agent caché `title` reçoit son propre modèle, qui répond un titre fixe hors script.
   - **Pourquoi pas `@opencode/simulation`** : il est fait pour piloter la TUI depuis un processus extérieur (manifeste `OPENCODE_DRIVE`, serveur de contrôle WebSocket sur 127.0.0.1) et remplace tout le client HTTP du serveur, ce qui masquerait les requêtes que le test « aucune requête au démarrage » doit voir. Le faux fournisseur ne passe que par des options publiques de l'hôte (`fetch`, `config.content`, `models.fetch`) et par le format de requête d'OpenAI, stable d'une version à l'autre ; la même fonction `fetch` refuse et note toute autre requête sortante.
-  - **Typage** : le paquet compile les sources d'OpenCode qu'il importe ; son `tsconfig.json` garde `strict` mais désactive `exactOptionalPropertyTypes` et `noUncheckedIndexedAccess` (comme OpenCode), sans quoi le code d'OpenCode ne passe pas.
+  - **Typage** : le paquet compile les sources d'OpenCode qu'il importe ; son `tsconfig.json` garde `strict` mais désactive `exactOptionalPropertyTypes` et `noUncheckedIndexedAccess` (comme OpenCode), sans quoi le code d'OpenCode ne passe pas. Même réglage pour `@dessein/plugin`, qui importe `@opencode/plugin`.
+  - **Activation** : un emplacement froid active ses plugins en arrière-plan, et les lectures comme `agent.list` ne l'attendent pas. `Bench.start` attend donc que l'inventaire des plugins (`plugin.list`) soit rempli.
 - **Services** : lint (exemples qui doivent déclencher / ne pas déclencher chaque règle), audit (pages à défauts connus), review (projets à failles connues).
 - **Plugin** : impossible de valider un écran sans deux PASS.
 - **TUI** : composants + captures du terminal.
