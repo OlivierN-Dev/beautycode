@@ -12,10 +12,10 @@ Un agent de code open source en terminal, fork d'OpenCode, qui construit des pro
 | `rules/` | Les 6 fichiers de règles (228 règles + 47 marqueurs) et leur format |
 | `directions/` | Les directions artistiques de départ |
 | `templates/` | Les modèles des documents copiés dans chaque projet, et les schémas JSON |
-| `packages/` | Le code : fork d'OpenCode, TUI, plugin, services |
+| `packages/` | Notre code : TUI, plugin, services (le code d'OpenCode est à la racine du dépôt) |
 | `evals/` | Le benchmark |
 | `docs/` | `PLAN.md` (décisions et tâches), `ARCHITECTURE.md` (architecture), `GRILLING.md` (lancer Claude Code) |
-| `CLAUDE.md` | Contexte lu automatiquement par Claude Code |
+| `../CLAUDE.md` | Contexte lu automatiquement par Claude Code (à la racine du dépôt) |
 | `PROMPTS.md` | Ce que reçoit chaque agent, dans quel ordre |
 | `PATCHES.md` | Chaque modification du cœur d'OpenCode, avec sa raison |
 

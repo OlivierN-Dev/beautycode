@@ -1,6 +1,6 @@
 Dessein includes code from OpenCode (https://github.com/anomalyco/opencode),
 licensed under the MIT License. The OpenCode copyright and licence notice are
-kept in packages/opencode/LICENSE.
+kept in the LICENSE file at the repository root, next to Dessein's copyright.
 
 Dessein is not affiliated with or endorsed by the OpenCode team.
 

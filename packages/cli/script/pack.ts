@@ -15,13 +15,13 @@ process.chdir(dir)
 await mkdir(npmDir, { recursive: true })
 await mkdir(archiveDir, { recursive: true })
 
+// Dessein ships one `dessein` package and `dessein-<target>` platform packages (patch #3).
 await packDistribution({
   root,
-  name: pkg.name,
-  command: "opencode",
-  legacyCommand: "opencode2",
-  binary: "opencode",
-  packagePrefix: "@opencode/cli-",
+  name: "dessein",
+  command: "dessein",
+  binary: "dessein",
+  packagePrefix: "dessein-",
   archive: (target) => target.startsWith("linux-"),
 })
 if (existsSync(path.join(root, "node"))) {

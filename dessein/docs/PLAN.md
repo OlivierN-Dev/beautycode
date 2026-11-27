@@ -4,7 +4,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
 
 ## Faits vérifiés dans le code d'OpenCode (v2.4.2)
 
-- **Structure :** monorepo Effect d'environ 30 paquets (`core`, `server`, `protocol`, `client`, `cli`, `tui`, `plugin`, `sdk`…). Il n'y a pas de `packages/opencode`. Bun 1.4.4, OpenTUI 0.9.9.
+- **Structure :** monorepo Effect d'environ 30 paquets (`core`, `server`, `protocol`, `client`, `cli`, `tui`, `plugin`, `sdk`…). Pas de sous-dossier dédié au code d'OpenCode : le fork est à la racine du dépôt. Bun 1.4.4, OpenTUI 0.9.9.
 - **Plugins serveur (API V2, `{ id, setup(ctx) }`) :**
   - Déclarer agents, agent par défaut et commandes ; modifier le prompt système à chaque appel (`session.hook("context")`).
   - Hooks avant et après les outils.
@@ -161,10 +161,10 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 ### 1.3 Ranger `dessein/` dans le monorepo (patch #9)
 - **Faire :**
   - Ajouter `dessein/packages/*` aux workspaces et monter `CLAUDE.md` à la racine.
-  - Supprimer `dessein/package.json`, `dessein/packages/opencode` et `dessein/packages/sdk`.
+  - Supprimer `dessein/package.json` et les squelettes `opencode` et `sdk` de `dessein/packages/`.
   - Relier les `tsconfig` de nos paquets à `dessein/tsconfig.base.json`.
   - `LICENSE` racine : copyright d'OpenCode et le nôtre. `NOTICE` : chemin de licence corrigé.
-- **Fini quand :** `bun run typecheck` sur `dessein/packages/*` passe, `bun test dessein/packages` s'exécute sans erreur, et `grep -r "packages/opencode" dessein CLAUDE.md` ne trouve rien.
+- **Fini quand :** `bun run typecheck:dessein` passe, `bun run test:dessein` (soit `bun test` lancé depuis `dessein/`, le `bunfig.toml` racine interdisant les tests depuis la racine) s'exécute sans erreur, et `grep -r "packages/[o]pencode" dessein CLAUDE.md` ne trouve rien.
 
 ### 1.4 Renommer dossiers et config (patches #1, #2)
 - **Faire :** `const app = "dessein"` ; `dessein.json(c)`, `.dessein/` et les dossiers système. Ajouter un test du cœur avec un `HOME` temporaire.
@@ -264,7 +264,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 
 ### 1.20 Documentation
 - **Faire :** mettre à jour `ARCHITECTURE.md` (choix du modèle simulé, état des questions ouvertes), `PATCHES.md`, `PROMPTS.md`, `CLAUDE.md` (chemins, règle des patches, phase en cours), `README.md` et `NOTICE`.
-- **Fini quand :** `grep -rn "packages/opencode\|réécrite de zéro" CLAUDE.md dessein` ne trouve rien. Chaque patch de `PATCHES.md` a un statut « Fait » et un commit, et la phase 1 de ce fichier est entièrement cochée.
+- **Fini quand :** `grep -rn "packages/[o]pencode\|réécrite de zéro" CLAUDE.md dessein` ne trouve rien. Chaque patch de `PATCHES.md` a un statut « Fait » et un commit, et la phase 1 de ce fichier est entièrement cochée.
 
 ## Phase 2 — MVP (aperçu, à découper à la fin de la phase 1)
 

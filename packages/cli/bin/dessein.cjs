@@ -34,11 +34,11 @@ const envPath = process.env.OPENCODE_BIN_PATH
 const scriptDir = path.dirname(fs.realpathSync(__filename))
 const command = path.basename(__filename).replace(/\.cjs$/, "")
 const nodeBuild = command === "opencode-node"
-const sourceCommand = nodeBuild ? "opencode2-node" : "opencode"
+const sourceCommand = nodeBuild ? "opencode2-node" : "dessein"
 const cached = path.join(scriptDir, `.${command}`)
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
-const base = `@opencode/cli${nodeBuild ? "-node" : ""}-` + platform + "-" + arch
+const base = (nodeBuild ? "@opencode/cli-node-" : "dessein-") + platform + "-" + arch
 const binary = platform === "windows" ? `${sourceCommand}.exe` : sourceCommand
 
 function supportsAvx2() {

@@ -22,6 +22,7 @@
     "test:effect-simplification-rules": "ast-grep test -c script/ast-grep/effect-simplifications/sgconfig.yml",
     "typecheck": "bun turbo typecheck --concurrency=3",
     "typecheck:tsc": "bun turbo typecheck:tsc --concurrency=3",
+    "typecheck:dessein": "bun turbo typecheck --filter='./dessein/packages/*'",
     "check": "bun run lint && bun run typecheck",
     "typecheck:profile": "bun script/profile-typecheck.ts",
     "typecheck:profile:packages": "bun script/profile-typecheck-packages.ts",
@@ -31,11 +32,13 @@
     "prepare": "husky",
     "random": "echo 'Random script'",
     "sso": "aws sso login --sso-session=opencode --no-browser",
-    "test": "echo 'do not run tests from root' && exit 1"
+    "test": "echo 'do not run tests from root' && exit 1",
+    "test:dessein": "bun test --cwd dessein packages"
   },
   "workspaces": {
     "packages": [
-      "packages/*"
+      "packages/*",
+      "dessein/packages/*"
     ],
     "catalog": {
       "@effect/opentelemetry": "4.1.0",
