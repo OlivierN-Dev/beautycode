@@ -5,7 +5,7 @@ import { expect, test } from "bun:test"
 import { resolveThemeDocument } from "@opencode/theme/tui"
 import { ConfigProvider, resolve, useConfig, type Info } from "../../src/config"
 import { ThemeProvider, useTheme, useThemes } from "../../src/context/theme"
-import { getOpenCodeTheme, getOpenCodeClassicTheme } from "../../src/theme"
+import { getDesseinTheme, getOpenCodeTheme, getOpenCodeClassicTheme } from "../../src/theme"
 import { emptyThemeSource, tmpdir } from "../fixture/fixture"
 import { TestTuiContexts } from "../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../fixture/tui-runtime"
@@ -137,6 +137,77 @@ test("the default theme is dessein", async () => {
     await app.waitFor(() => themes !== undefined)
     expect(themes.selected).toBe("dessein")
     expect(themes.has("dessein")).toBeTrue()
+  } finally {
+    app.renderer.destroy()
+  }
+})
+
+test("removing theme or theme.name from config reverts to dessein", async () => {
+  await using temporary = await tmpdir()
+  let settings: Info = { theme: { name: "gruvbox", mode: "light" } }
+  let config!: ReturnType<typeof useConfig>
+  let themes!: ReturnType<typeof useThemes>
+  let theme!: ReturnType<typeof useTheme>
+  function Probe() {
+    config = useConfig()
+    themes = useThemes()
+    theme = useTheme()
+    return null
+  }
+  const app = await testRender(
+    () => (
+      <TestTuiContexts paths={{ state: temporary.path }}>
+        <ConfigProvider
+          config={createTuiResolvedConfig(settings)}
+          service={{
+            get: async () => structuredClone(settings),
+            update: async (update) => {
+              const next = structuredClone(settings)
+              update(next)
+              settings = next
+              return structuredClone(settings)
+            },
+          }}
+        >
+          <ThemeProvider mode="dark" source={emptyThemeSource}>
+            <Probe />
+          </ThemeProvider>
+        </ConfigProvider>
+      </TestTuiContexts>
+    ),
+    { width: 20, height: 2 },
+  )
+
+  try {
+    await app.renderOnce()
+    const desseinLight = resolveThemeDocument(getDesseinTheme(), "light").background.base
+    expect(themes.selected).toBe("gruvbox")
+    expect(themes.mode()).toBe("light")
+    expect(theme.background.base.equals(desseinLight)).toBeFalse()
+
+    // Removing theme.name reverts to dessein while preserving pinned mode.
+    await config.update((draft) => {
+      delete draft.theme?.name
+    })
+    await app.renderOnce()
+    expect(themes.selected).toBe("dessein")
+    expect(themes.mode()).toBe("light")
+    expect(theme.background.base.equals(desseinLight)).toBeTrue()
+
+    // Re-applying a theme and removing the entire theme block also reverts to dessein.
+    await config.update((draft) => {
+      draft.theme = { name: "gruvbox", mode: "light" }
+    })
+    await app.renderOnce()
+    expect(themes.selected).toBe("gruvbox")
+    expect(theme.background.base.equals(desseinLight)).toBeFalse()
+
+    await config.update((draft) => {
+      delete draft.theme
+    })
+    await app.renderOnce()
+    expect(themes.selected).toBe("dessein")
+    expect(theme.background.base.equals(desseinLight)).toBeTrue()
   } finally {
     app.renderer.destroy()
   }
