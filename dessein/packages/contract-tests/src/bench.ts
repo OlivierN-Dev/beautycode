@@ -11,6 +11,8 @@ export interface StartOptions {
   readonly config?: Readonly<Record<string, unknown>>
   /** Extra host options, merged over the bench defaults. */
   readonly host?: OpenCode.CreateOptions
+  /** Files written into the project folder, by relative path, before the project is first opened. */
+  readonly files?: Readonly<Record<string, string>>
 }
 
 export interface Bench {
@@ -34,6 +36,7 @@ export async function start(options: StartOptions = {}): Promise<Bench> {
   const root = await mkdtemp(path.join(tmpdir(), "dessein-bench-"))
   const directory = path.join(root, "project")
   await mkdir(directory)
+  for (const [file, content] of Object.entries(options.files ?? {})) await Bun.write(path.join(directory, file), content)
   const model = new ScriptedModel()
   const outbound: string[] = []
 
