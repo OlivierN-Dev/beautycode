@@ -112,6 +112,7 @@
       "name": "@dessein/tui",
       "version": "0.0.0",
       "dependencies": {
+        "@dessein/plugin": "workspace:*",
         "@opencode/client": "workspace:*",
         "@opencode/core": "workspace:*",
         "@opencode/latex": "workspace:*",
