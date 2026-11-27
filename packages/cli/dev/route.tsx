@@ -1,7 +1,7 @@
 import { createEffect, on, type ComponentProps } from "solid-js"
 import { unwrap } from "solid-js/store"
 import { host } from "@opencode/cli/vite-host"
-import { RouteProvider, useRoute } from "../../tui/src/context/route"
+import { RouteProvider, useRoute } from "../../../dessein/packages/tui/src/context/route"
 
 export {
   useRoute,
@@ -10,7 +10,7 @@ export {
   type HomeRoute,
   type SessionRoute,
   type PluginRoute,
-} from "../../tui/src/context/route"
+} from "../../../dessein/packages/tui/src/context/route"
 export { ReloadableRouteProvider as RouteProvider }
 
 function ReloadableRouteProvider(props: ComponentProps<typeof RouteProvider>) {

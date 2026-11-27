@@ -10,7 +10,7 @@ if (import.meta.hot) {
   })
 }
 
-const { run } = await import("../../tui/src/index")
+const { run } = await import("../../../dessein/packages/tui/src/index")
 // Theme/dialog modules use refresh themselves; initialize their overlay after the app graph loads.
 const { ErrorOverlay } = await import("./error-overlay")
 configureErrorOverlay(ErrorOverlay)

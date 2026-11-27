@@ -63,7 +63,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Outils Dessein | `ctx.tool.transform` ; un résultat peut contenir des fichiers `data:image/...` que le modèle reçoit en image | Non |
 | Lint après chaque écriture | `ctx.tool.hook("execute.after")` sur les outils d'édition | Non |
 | Commandes | `ctx.command.transform` | Non |
-| Événements vers la TUI | Définition RPC `dessein` (`ctx.rpc.register`) : événements `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get`, `captures.list`. Reçus en SSE sous `rpc.dessein.<nom>` | Non |
+| Événements vers la TUI | Définition RPC `dessein` (`ctx.rpc.register`) : événements `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get`, `captures.list`. Reçus en SSE sous `rpc.dessein.<nom>`. La définition est exportée par `@dessein/plugin/rpc` ; `state.changed` porte l'état complet (`data` = contenu de `state.json`) | Non |
 | Captures pour le critic | L'outil de délégation n'accepte que du texte. Les outils `critique` et `code_review` du plugin créent la session enfant (`session.create` avec `parentID`), envoient le message assemblé avec les captures en pièces jointes (`PromptInput.files`), attendent la fin et valident le JSON | Non |
 | Capacités des modèles | `ctx.model.list()` : `capabilities.tools`, `input` (image), `limit.context`, `cost` | Non |
 | Budget | `ctx.event.subscribe` sur `session.usage.*` / `session.step.ended`, puis `ctx.session.interrupt` | Non |
@@ -93,6 +93,9 @@ Brief (1 question) → **Direction (porte 1, validée par l'utilisateur)** → t
 ## Services
 
 - **tokens** : W3C Design Tokens (lecture, validation), contraste WCAG, export `tokens.css` + thème Tailwind v4. Outils `palette_check`, `tokens_export`.
+  - Erreurs : `{ path, message }`, `path` = chemin pointé du token (`color.text`), `""` pour le fichier. Types : les 13 du format W3C ; couleurs en hex ou objet sRGB.
+  - `palette_check` : paires `{ foreground, background, use }` (`use` : `body` 4,5:1, `large` et `component` 3:1) → `{ pass, pairs: [{ ratio, required, pass }] }`. Ratio arrondi à 2 décimales, verdict sur le ratio exact. Autorisé pour l'art-director par une règle ajoutée après ses restrictions.
+  - `tokens_export` écrit `dessein/tokens.css` (`:root`, un nom par chemin : `color.textMuted` → `--color-text-muted`, alias gardés en `var()`) et `dessein/tokens.tailwind.css` (`@theme`, valeurs résolues, variables dans les espaces de noms de Tailwind : `--color-*`, `--spacing-*` pour le groupe `space`, `--radius-*`, `--font-*`, `--shadow-*`, `--ease-*`...). Les tokens sans espace de noms (durées, bordures) ne sont que dans `tokens.css`. Les deux fichiers portent un en-tête « généré, ne pas modifier ».
 - **lint** : moteur maison. `oxc-parser` (JS/TS/JSX), `postcss` (CSS), compilateur de Tailwind v4 pour traduire chaque classe en déclarations ; règles = fonctions pures sur un modèle « déclarations de style + éléments », une règle par identifiant (`slop T05`, `craft COMP-04`). Adaptateur ESLint plus tard.
 - **audit** : `render`, `measure`, `a11y_audit` (axe-core + parcours clavier) ; `perf_audit` en v1.
 - **review** : `run_checks`, `verify_package`, comptage des `TODO(content)`. Chaque contrôle vaut `pass`, `fail` ou `not_run`. Contrôles du projet (format, lint, types, tests, build) : `not_run` = `fail`. Scanners : outil installé s'il existe, sinon repli intégré (secrets : gitleaks ou nos expressions régulières ; dépendances : osv-scanner ou l'API OSV sur le lockfile ; analyse statique : Semgrep ou nos règles AST). Repli utilisé → ajouté à `degraded`. Aucun binaire de scanner téléchargé automatiquement.
@@ -141,7 +144,7 @@ Version figée ; modifications du cœur seulement si un plugin ne peut pas faire
 
 GitHub Actions. À chaque PR : install, typecheck (nos paquets en strict + paquets du cœur patchés), oxlint, `bun test` de nos paquets, tests de contrat, build Linux x64. PR de fusion d'upstream : en plus, la suite de tests d'OpenCode sur les paquets gardés. Hebdomadaire : benchmark (à partir du MVP). `bun run ci` lance les mêmes étapes en local.
 
-`bun run ci` lance `dessein/packages/ci` : un plan ordonné (install `--frozen-lockfile`, typecheck de nos paquets, typecheck des paquets du cœur cités dans `PATCHES.md`, oxlint, build Linux x64, `bun run test:dessein` qui couvre tous les paquets de `dessein/packages/` dont `contract-tests` et `binary-test`, tests de patches listés dans `dessein/packages/ci/src/patch-tests.ts`, puis `check:branding` dès que ce script racine existe), arrêté au premier échec. `.github/workflows/ci.yml` l'appelle sur chaque PR ; `.github/workflows/upstream-merge.yml` lance en plus `bun run test:opencode` sur les PR des branches `upstream-*`. Les deux workflows sont validés avec `actionlint`.
+`bun run ci` lance `dessein/packages/ci` : un plan ordonné (install `--frozen-lockfile`, typecheck de nos paquets, typecheck des paquets du cœur cités dans `PATCHES.md`, oxlint, build Linux x64, `bun run test:dessein` qui lance le script `test` de chaque paquet de `dessein/packages/` depuis son dossier (dont `tui`, `contract-tests` et `binary-test`), tests de patches listés dans `dessein/packages/ci/src/patch-tests.ts`, puis `check:branding` dès que ce script racine existe), arrêté au premier échec. `.github/workflows/ci.yml` l'appelle sur chaque PR ; `.github/workflows/upstream-merge.yml` lance en plus `bun run test:opencode` sur les PR des branches `upstream-*`. Les deux workflows sont validés avec `actionlint`.
 
 ## Distribution
 

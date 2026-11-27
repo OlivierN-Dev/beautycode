@@ -3,7 +3,7 @@ import { expect, test } from "bun:test"
 import { testRender } from "@opentui/solid"
 import { RouteProvider, useRoute, type Route } from "../dev/route"
 import { host } from "../dev/host.js"
-import { TuiStartupProvider } from "../../tui/src/context/runtime"
+import { TuiStartupProvider } from "../../../dessein/packages/tui/src/context/runtime"
 
 test("the dev route wrapper restores the current route without replaying its prompt", async () => {
   const saved = () => host.route
