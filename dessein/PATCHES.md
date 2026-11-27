@@ -4,7 +4,7 @@ Règle : on ne modifie le code d'OpenCode (tout ce qui n'est pas sous `dessein/`
 
 - **Dépôt amont :** `https://github.com/anomalyco/opencode` (remote `upstream`).
 - **Base du fork :** tag `v2.4.1` (commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`), puis fusion de `v2.4.2` (`fc31a485317970bcf6be7b431a9830aaef875731`) pendant la phase 1, comme répétition de la procédure de mise à jour.
-- **Version actuelle d'OpenCode :** `v2.4.1` (à mettre à jour après chaque fusion).
+- **Version actuelle d'OpenCode :** `v2.4.2` (fusionnée le 28 novembre 2026 ; à mettre à jour après chaque fusion).
 - **Hors de ce fichier :** `dessein/packages/tui` est une copie de `packages/tui` (faite au tag de base, puis tenue à jour à chaque fusion) devenue notre code ; on la modifie librement. `packages/tui` d'upstream reste intact et sert de référence pour reporter les correctifs.
 
 ## Patches
@@ -36,8 +36,16 @@ Règle : on ne modifie le code d'OpenCode (tout ce qui n'est pas sous `dessein/`
 ## Procédure de mise à jour
 
 1. `git fetch upstream --tags`, puis sur une branche `upstream-vX.Y.Z` : `bun run merge:upstream vX.Y.Z` (`dessein/packages/ci/src/merge.ts`, testé par `merge.test.ts`). Le script fusionne le tag (jamais de rebase) et garde nos suppressions (patch #10) : il résout les conflits « modifié chez eux, supprimé chez nous » par la suppression, et retire les fichiers qu'upstream ajoute dans un dossier que nous avons supprimé. Sans autre conflit, il crée le commit de fusion ; sinon il liste les conflits restants et laisse la fusion ouverte.
-2. Vérifier que chaque patch de ce tableau est toujours présent ; corriger les conflits restants à la main.
+   Le script résout aussi les conflits dus aux tags de version : upstream publie chaque version sur un commit à part (le tag précédent n'est pas un ancêtre du suivant), donc chaque `package.json` change sa ligne `"version"` des deux côtés. Un fichier que nous n'avons pas modifié depuis le tag précédent (`git describe`) prend la version d'upstream ; un `package.json` modifié chez nous dont seule la ligne `"version"` est en conflit prend le numéro d'upstream.
+2. Vérifier que chaque patch de ce tableau est toujours présent ; corriger les conflits restants à la main. Points connus :
+   - `bun.lock` : prendre celui d'upstream (`git checkout --theirs bun.lock`), lancer `bun install`, puis `bun install --frozen-lockfile` doit passer.
+   - Les nouveaux workflows d'upstream sous `.github/workflows/` arrivent sans conflit (le dossier existe chez nous) : les supprimer (patch #10).
+   - Tests d'upstream qui nomment `opencode.json` / `.opencode` : garder nos noms (patch #2) ; un test qu'upstream supprime est supprimé, sauf s'il couvre un patch.
+   - Nouveaux prompts par famille de modèles sous `packages/core/src/plugin/system-prompt/` : renommer leur ligne 1 (patch #5) ; `grep -rn "running in OpenCode\|You are OpenCode" packages/core/src/plugin/system-prompt`.
+   - Nouveaux tests d'upstream qui utilisent `build`, `plan`, `general` ou l'agent par défaut d'upstream : ajouter `"plugins": ["-dessein"]` (patch #7) et les lister dans la ligne du patch #7.
+   - Nouvelles requêtes réseau d'upstream : vérifier qu'elles ne partent pas par défaut (`dessein/packages/contract-tests/src/network.test.ts`).
 3. Lire `git diff <ancien>..<nouveau> -- packages/tui` et reporter dans `dessein/packages/tui` les correctifs utiles.
-4. Lancer les tests de contrat, puis nos tests, puis la suite de tests d'OpenCode sur les paquets gardés, puis le benchmark (quand il existe).
+   Méthode : `git diff --relative=packages/tui <ancien> <nouveau> -- packages/tui ':!packages/tui/package.json' > tui.patch`, puis `git apply --3way --directory=dessein/packages/tui tui.patch` ; résoudre à la main les conflits sur nos changements (thème `dessein` par défaut, textes). Vérifier que `git diff --quiet <nouveau> -- packages/tui` (la TUI d'origine reste identique à upstream).
+4. Lancer `bun install`, `bun run ci` (tests de contrat, nos tests, build, marque), puis `bun run test:opencode` (suite d'OpenCode sur les paquets gardés), puis le benchmark (quand il existe). Mettre à jour le littéral de version de `dessein/packages/binary-test/src/binary.test.ts`.
 5. Mettre à jour la version d'OpenCode en tête de ce fichier. `dessein --version` la lit dans le champ `version` de `packages/cli/package.json`, que la fusion met à jour ; vérifier qu'il affiche la nouvelle base.
 6. Publier seulement si tout passe. Rythme : une fusion par mois, ou plus tôt pour un correctif de sécurité.

@@ -50,7 +50,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
 - **Q26 · Paquets retirés.**
   - Supprimés : clients web, desktop et VS Code, services cloud, `cli-rs`, `process-daemon`, `identity`, `figma`, `data/*`, README traduits, `.github/` d'upstream.
   - Gardés : `plugin-browser` (désactivé), `ui`, `sdk`, `simulation` et `packages/tui`.
-  - Build `--skip-web-ui`. `script/dessein-merge.sh` garde nos suppressions lors des fusions.
+  - Build `--skip-web-ui`. `bun run merge:upstream` (`dessein/packages/ci/src/merge.ts`) garde nos suppressions lors des fusions.
 - **Q27 · Plugin et versions.**
   - `@dessein/plugin` est un plugin interne.
   - Prompts, règles, directions et modèles sont intégrés au binaire.
@@ -260,7 +260,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 - **Fini quand :** `bun run ci` sort en 0 en local et `actionlint` ne signale rien. Le workflow passe sur GitHub dès que l'organisation `dessein-dev` existe.
 
 ### 1.19 Répétition de la mise à jour : fusion de v2.4.2
-- **Faire :** écrire `script/dessein-merge.sh` et l'utiliser pour fusionner `v2.4.2` sur une branche `upstream-v2.4.2`. Reporter dans `dessein/packages/tui` les correctifs de `git diff v2.4.1..v2.4.2 -- packages/tui`, puis suivre la procédure de `PATCHES.md`.
+- **Faire :** écrire le script de fusion (`bun run merge:upstream`, `dessein/packages/ci/src/merge.ts`) et l'utiliser pour fusionner `v2.4.2` sur une branche dédiée. Passer les couches 2 et 3 dans le champ `instructions` des agents. Reporter dans `dessein/packages/tui` les correctifs de `git diff v2.4.1..v2.4.2 -- packages/tui`, puis suivre la procédure de `PATCHES.md`.
 - **Fini quand :** `bun run ci` passe après la fusion, `dessein --version` affiche `opencode 2.4.2`, et `PATCHES.md` est à jour (version, commits des patches, ajustements nécessaires). Les étapes ou problèmes rencontrés sont ajoutés à la procédure.
 
 ### 1.20 Documentation
