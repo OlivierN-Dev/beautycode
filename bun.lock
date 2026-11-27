@@ -27,6 +27,62 @@
         "turbo": "2.10.2",
       },
     },
+    "dessein/packages/audit": {
+      "name": "@dessein/audit",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/guidance": {
+      "name": "@dessein/guidance",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/lint": {
+      "name": "@dessein/lint",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/plugin": {
+      "name": "@dessein/plugin",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/review": {
+      "name": "@dessein/review",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/tokens": {
+      "name": "@dessein/tokens",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "dessein/packages/tui": {
+      "name": "@dessein/tui",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/ai": {
       "name": "@opencode/ai",
       "version": "2.4.1",
@@ -842,6 +898,20 @@
     "@clack/prompts": ["@clack/prompts@1.0.0-alpha.1", "", { "dependencies": { "@clack/core": "1.0.0-alpha.1", "picocolors": "^1.0.0", "sisteransi": "^1.0.5" } }, "sha512-07MNT0OsxjKOcyVfX8KhXBhJiyUbDP1vuIAcHc+nx5v93MJO23pX3X/k3bWz6T3rpM9dgWPq90i4Jq7gZAyMbw=="],
 
     "@corvu/utils": ["@corvu/utils@0.4.2", "", { "dependencies": { "@floating-ui/dom": "^1.6.11" }, "peerDependencies": { "solid-js": "^1.8" } }, "sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA=="],
+
+    "@dessein/audit": ["@dessein/audit@workspace:dessein/packages/audit"],
+
+    "@dessein/guidance": ["@dessein/guidance@workspace:dessein/packages/guidance"],
+
+    "@dessein/lint": ["@dessein/lint@workspace:dessein/packages/lint"],
+
+    "@dessein/plugin": ["@dessein/plugin@workspace:dessein/packages/plugin"],
+
+    "@dessein/review": ["@dessein/review@workspace:dessein/packages/review"],
+
+    "@dessein/tokens": ["@dessein/tokens@workspace:dessein/packages/tokens"],
+
+    "@dessein/tui": ["@dessein/tui@workspace:dessein/packages/tui"],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.12.0", "", {}, "sha512-mlUE+rZ8CatQekLhnaiN91Iemdd+e2gFKooGlnRB3oPTL3VghLfX24dx7HrzMNeC1JrIB/0kpsfyty3f5HNfxQ=="],
 
