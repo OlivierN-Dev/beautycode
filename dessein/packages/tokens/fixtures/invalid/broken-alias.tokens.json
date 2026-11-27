@@ -1,0 +1,7 @@
+{
+  "color": {
+    "$type": "color",
+    "ink": { "$value": "#1c1917" },
+    "text": { "$value": "{color.inc}" }
+  }
+}

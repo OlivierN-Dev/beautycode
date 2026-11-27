@@ -82,6 +82,7 @@
       "name": "@dessein/plugin",
       "version": "0.0.0",
       "dependencies": {
+        "@dessein/tokens": "workspace:*",
         "@opencode/plugin": "workspace:*",
         "effect": "catalog:",
       },
@@ -103,6 +104,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "catalog:",
+        "tailwindcss": "catalog:",
         "typescript": "catalog:",
       },
     },

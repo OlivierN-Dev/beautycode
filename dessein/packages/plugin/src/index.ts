@@ -7,6 +7,7 @@ import { Definition } from "./rpc"
 import { store } from "./state"
 import { empty } from "./state/schema"
 import * as ScreenStatus from "./tools/screen-status"
+import { grants, tokenTools } from "./tools/tokens"
 
 /** Plugin id: `"plugins": ["-dessein"]` in `dessein.json` disables it, like any internal plugin. */
 export const id = "dessein"
@@ -30,6 +31,21 @@ export const Plugin = define({
         })
       }
       editor.default(defaultAgent)
+    })
+
+    // Tools backed by the services. Grants come after the agents so they win over their own tool restrictions.
+    const tokens = tokenTools(ctx)
+    yield* ctx.tool
+      .transform((editor) => {
+        editor.add(tokens.paletteCheck)
+        editor.add(tokens.tokensExport)
+      })
+      .pipe(Effect.orDie)
+    yield* ctx.agent.transform((editor) => {
+      for (const [agent, tools] of Object.entries(grants))
+        editor.update(agent, (item) => {
+          for (const tool of tools) item.permissions.push({ action: tool, resource: "*", effect: "allow" })
+        })
     })
 
     // Layers 2 and 3 (agent prompt, rule files) go right after OpenCode's base prompt, the first system part, and
