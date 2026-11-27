@@ -107,6 +107,7 @@
   },
   "dependencies": {
     "@ai-sdk/provider": "3.0.19",
+    "@dessein/plugin": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-bun": "catalog:",

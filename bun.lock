@@ -81,6 +81,10 @@
     "dessein/packages/plugin": {
       "name": "@dessein/plugin",
       "version": "0.0.0",
+      "dependencies": {
+        "@opencode/plugin": "workspace:*",
+        "effect": "catalog:",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "typescript": "catalog:",
@@ -265,6 +269,7 @@
       "version": "2.4.1",
       "dependencies": {
         "@ai-sdk/provider": "3.0.19",
+        "@dessein/plugin": "workspace:*",
         "@effect/platform-node": "catalog:",
         "@effect/platform-node-shared": "catalog:",
         "@effect/sql-sqlite-bun": "catalog:",

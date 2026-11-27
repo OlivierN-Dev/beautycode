@@ -5,10 +5,13 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc -p .",
     "typecheck": "bun check --no-script",
     "typecheck:tsc": "tsc --noEmit",
     "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "@opencode/plugin": "workspace:*",
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

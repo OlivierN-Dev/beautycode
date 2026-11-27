@@ -74,6 +74,13 @@ export async function start(options: StartOptions = {}): Promise<Bench> {
     await rm(root, { recursive: true, force: true })
   }
 
+  try {
+    await activated(opencode, directory)
+  } catch (error) {
+    await close()
+    throw error
+  }
+
   return {
     opencode,
     model,
@@ -93,5 +100,20 @@ export async function start(options: StartOptions = {}): Promise<Bench> {
     },
     close,
     [Symbol.asyncDispose]: close,
+  }
+}
+
+const ACTIVATION_TIMEOUT = 10_000
+
+/**
+ * A cold location activates its plugins in the background, and reads such as `agent.list` do not wait for it (only
+ * session entry points do). The plugin inventory stays empty until the whole generation, internal plugins included,
+ * is active; waiting for it makes every later read see Dessein's plugin, or its absence when it is disabled.
+ */
+async function activated(opencode: OpenCode.Interface, directory: string) {
+  const deadline = Date.now() + ACTIVATION_TIMEOUT
+  while ((await opencode.plugin.list({ location: { directory } })).data.length === 0) {
+    if (Date.now() > deadline) throw new Error(`Plugins of ${directory} were not active after ${ACTIVATION_TIMEOUT} ms`)
+    await Bun.sleep(10)
   }
 }
