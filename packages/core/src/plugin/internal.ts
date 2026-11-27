@@ -109,6 +109,8 @@ import { WellKnown } from "../wellknown.js"
 import { WriteTool } from "../tool/plugin/write.js"
 import { AgentPlugin } from "./agent.js"
 import BrowserPlugin from "@opencode/plugin-browser"
+// Dessein patch #7 (dessein/PATCHES.md).
+import DesseinPlugin from "@dessein/plugin"
 import { CommandPlugin } from "./command.js"
 import { IdentityPlugin } from "./identity.js"
 import { ForkNoticePlugin } from "./fork-notice.js"
@@ -312,6 +314,8 @@ const pre = [
 const post = [
   ConfigInstructionPlugin.Plugin,
   ConfigReferencePlugin.Plugin,
+  // Dessein patch #7: after OpenCode's agents, before the user's agent config.
+  DesseinPlugin,
   ConfigAgentPlugin.Plugin,
   BrowserPlugin,
   ConfigCommandPlugin.Plugin,
