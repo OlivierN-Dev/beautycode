@@ -2,11 +2,13 @@ import { expect, test } from "bun:test"
 import { Bench, Script } from "./index"
 
 type Entry = Awaited<ReturnType<Bench.Bench["opencode"]["config"]["get"]>>[number]
-type Info = Extract<Entry, { type: "document" }>["info"]
+type Document = Extract<Entry, { type: "document" }>
+type Info = Document["info"]
 
 /** The value a key resolves to: the highest-priority document that sets it wins, as in core's `Config.latest`. */
 function resolved<K extends keyof Info>(entries: ReadonlyArray<Entry>, key: K): Info[K] | undefined {
-  return entries.findLast((entry) => entry.type === "document" && entry.info[key] !== undefined)?.info[key]
+  return entries.findLast((entry): entry is Document => entry.type === "document" && entry.info[key] !== undefined)
+    ?.info[key]
 }
 
 async function firstSystemPrompt(bench: Bench.Bench) {
