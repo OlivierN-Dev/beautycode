@@ -139,6 +139,8 @@ Version figée ; modifications du cœur seulement si un plugin ne peut pas faire
 
 GitHub Actions. À chaque PR : install, typecheck (nos paquets en strict + paquets du cœur patchés), oxlint, `bun test` de nos paquets, tests de contrat, build Linux x64. PR de fusion d'upstream : en plus, la suite de tests d'OpenCode sur les paquets gardés. Hebdomadaire : benchmark (à partir du MVP). `bun run ci` lance les mêmes étapes en local.
 
+`bun run ci` lance `dessein/packages/ci` : un plan ordonné (install `--frozen-lockfile`, typecheck de nos paquets, typecheck des paquets du cœur cités dans `PATCHES.md`, oxlint, build Linux x64, `bun run test:dessein` qui couvre tous les paquets de `dessein/packages/` dont `contract-tests` et `binary-test`, tests de patches listés dans `dessein/packages/ci/src/patch-tests.ts`, puis `check:branding` dès que ce script racine existe), arrêté au premier échec. `.github/workflows/ci.yml` l'appelle sur chaque PR ; `.github/workflows/upstream-merge.yml` lance en plus `bun run test:opencode` sur les PR des branches `upstream-*`. Les deux workflows sont validés avec `actionlint`.
+
 ## Distribution
 
 Binaire par système (Bun compile), Linux x64/arm64 et macOS arm64/x64 ; Windows plus tard. À la fin du MVP : GitHub Release, paquet npm `dessein` (enveloppe + paquets de plateforme), tap Homebrew `dessein-dev/tap`. Organisation GitHub `dessein-dev` ; scope npm `@dessein` pour nos paquets si obtenu. Version : semver `0.x` propre, `dessein --version` affiche aussi la version d'OpenCode. Premier lancement : choix du préréglage ; navigateur téléchargé au premier rendu. `dessein doctor` vérifie terminal (dont l'affichage d'images), navigateur, scanners, modèles, et signale la requête au catalogue.
