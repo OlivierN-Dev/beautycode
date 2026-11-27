@@ -1,0 +1,45 @@
+{
+  "color": {
+    "$type": "color",
+    "ink": { "$value": "#1c1917", "$description": "Body text" },
+    "paper": { "$value": "#fafaf9" },
+    "clay": { "$value": { "colorSpace": "srgb", "components": [0.7, 0.3, 0.2] } },
+    "surface": { "$value": "{color.paper}" },
+    "text": { "$value": "{color.ink}" },
+    "muted": { "$value": "#777777" },
+    "accent": { "$value": "{color.clay}" }
+  },
+  "space": {
+    "$type": "dimension",
+    "sm": { "$value": "8px" },
+    "md": { "$value": { "value": 1, "unit": "rem" } },
+    "lg": { "$value": "{space.md}" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "card": { "$value": "6px" }
+  },
+  "font": {
+    "body": { "$type": "fontFamily", "$value": ["Source Serif 4", "Georgia", "serif"] },
+    "display": { "$type": "fontFamily", "$value": "Fraunces" }
+  },
+  "font-weight": {
+    "$type": "fontWeight",
+    "regular": { "$value": 400 },
+    "bold": { "$value": "bold" }
+  },
+  "duration": {
+    "$type": "duration",
+    "quick": { "$value": "150ms" }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "out": { "$value": [0.2, 0, 0, 1] }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "raised": {
+      "$value": { "color": "{color.ink}", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" }
+    }
+  }
+}
