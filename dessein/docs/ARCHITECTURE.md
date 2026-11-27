@@ -61,7 +61,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Outils Dessein | `ctx.tool.transform` ; un résultat peut contenir des fichiers `data:image/...` que le modèle reçoit en image | Non |
 | Lint après chaque écriture | `ctx.tool.hook("execute.after")` sur les outils d'édition | Non |
 | Commandes | `ctx.command.transform` | Non |
-| Événements vers la TUI | Définition RPC `dessein` (`ctx.rpc.register`) : événements `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get`, `captures.list`. Reçus en SSE sous `rpc.dessein.<nom>` | Non |
+| Événements vers la TUI | Définition RPC `dessein` (`ctx.rpc.register`) : événements `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get`, `captures.list`. Reçus en SSE sous `rpc.dessein.<nom>`. La définition est exportée par `@dessein/plugin/rpc` ; `state.changed` porte l'état complet (`data` = contenu de `state.json`) | Non |
 | Captures pour le critic | L'outil de délégation n'accepte que du texte. Les outils `critique` et `code_review` du plugin créent la session enfant (`session.create` avec `parentID`), envoient le message assemblé avec les captures en pièces jointes (`PromptInput.files`), attendent la fin et valident le JSON | Non |
 | Capacités des modèles | `ctx.model.list()` : `capabilities.tools`, `input` (image), `limit.context`, `cost` | Non |
 | Budget | `ctx.event.subscribe` sur `session.usage.*` / `session.step.ended`, puis `ctx.session.interrupt` | Non |
