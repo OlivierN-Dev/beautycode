@@ -164,7 +164,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
   - Supprimer `dessein/package.json` et les squelettes `opencode` et `sdk` de `dessein/packages/`.
   - Relier les `tsconfig` de nos paquets à `dessein/tsconfig.base.json`.
   - `LICENSE` racine : copyright d'OpenCode et le nôtre. `NOTICE` : chemin de licence corrigé.
-- **Fini quand :** `bun run typecheck:dessein` passe, `bun run test:dessein` (soit `bun test` lancé depuis `dessein/`, le `bunfig.toml` racine interdisant les tests depuis la racine) s'exécute sans erreur, et `grep -r "packages/[o]pencode" dessein CLAUDE.md` ne trouve rien.
+- **Fini quand :** `bun run typecheck:dessein` passe, `bun run test:dessein` (le script `test` de chaque paquet de `dessein/packages/`, lancé depuis son dossier : le `bunfig.toml` racine interdit les tests depuis la racine, et la TUI a son propre `bunfig.toml`) s'exécute sans erreur, et `grep -r "packages/[o]pencode" dessein CLAUDE.md` ne trouve rien.
 
 ### 1.4 Renommer dossiers et config (patches #1, #2)
 - **Faire :** `const app = "dessein"` ; `dessein.json(c)`, `.dessein/` et les dossiers système. Ajouter un test du cœur avec un `HOME` temporaire.
