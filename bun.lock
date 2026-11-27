@@ -35,6 +35,14 @@
         "typescript": "catalog:",
       },
     },
+    "dessein/packages/binary-test": {
+      "name": "@dessein/binary-test",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "dessein/packages/guidance": {
       "name": "@dessein/guidance",
       "version": "0.0.0",
@@ -900,6 +908,8 @@
     "@corvu/utils": ["@corvu/utils@0.4.2", "", { "dependencies": { "@floating-ui/dom": "^1.6.11" }, "peerDependencies": { "solid-js": "^1.8" } }, "sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA=="],
 
     "@dessein/audit": ["@dessein/audit@workspace:dessein/packages/audit"],
+
+    "@dessein/binary-test": ["@dessein/binary-test@workspace:dessein/packages/binary-test"],
 
     "@dessein/guidance": ["@dessein/guidance@workspace:dessein/packages/guidance"],
 
