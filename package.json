@@ -35,7 +35,8 @@
     "test": "echo 'do not run tests from root' && exit 1",
     "test:dessein": "bun run --filter './dessein/packages/*' test",
     "test:opencode": "GITHUB_ACTIONS=false bun turbo test --concurrency=3 --filter='./packages/*'",
-    "ci": "bun dessein/packages/ci/src/main.ts"
+    "ci": "bun dessein/packages/ci/src/main.ts",
+    "check:branding": "bun dessein/packages/ci/src/branding.ts"
   },
   "workspaces": {
     "packages": [
