@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { OpenCode } from "@opencode/sdk"
@@ -11,6 +11,11 @@ export interface StartOptions {
   readonly config?: Readonly<Record<string, unknown>>
   /** Extra host options, merged over the bench defaults. */
   readonly host?: OpenCode.CreateOptions
+  /**
+   * Files written into the project folder before the host starts, by relative path. Files OpenCode loads at
+   * activation (such as `AGENTS.md`) must be here: the bench turns the file watcher off, so later writes go unseen.
+   */
+  readonly files?: Readonly<Record<string, string>>
 }
 
 export interface Bench {
@@ -34,6 +39,11 @@ export async function start(options: StartOptions = {}): Promise<Bench> {
   const root = await mkdtemp(path.join(tmpdir(), "dessein-bench-"))
   const directory = path.join(root, "project")
   await mkdir(directory)
+  for (const [name, content] of Object.entries(options.files ?? {})) {
+    const file = path.join(directory, name)
+    await mkdir(path.dirname(file), { recursive: true })
+    await writeFile(file, content)
+  }
   const model = new ScriptedModel()
   const outbound: string[] = []
 
