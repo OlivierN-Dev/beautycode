@@ -3,12 +3,13 @@
 import { ensurePluginRuntime } from "@opencode/plugin/runtime"
 import { NodeRuntime, NodeServices } from "@effect/platform-node"
 import { Cause, Effect } from "effect"
+import { CliOutput } from "effect/cli"
 import { defaultTeardown, getErrorReported } from "effect/Runtime"
 import { Commands } from "./commands/commands"
 import { Runtime } from "./framework/runtime"
 import { Observability } from "@opencode/util/observability"
 import { Updater } from "./services/updater"
-import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "./version"
+import { DESSEIN_VERSION_LABEL, OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "./version"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { AppProcess } from "@opencode/util/process"
@@ -140,7 +141,13 @@ Effect.gen(function* () {
     local: OPENCODE_LOCAL,
     args: loggedArgs,
   })
-  return yield* Runtime.run(Commands, Handlers, { version: OPENCODE_VERSION })
+  // `--version` prints the label alone, `0.1.0 (opencode 2.4.1)`, without the command name (patch #3).
+  return yield* Runtime.run(Commands, Handlers, { version: DESSEIN_VERSION_LABEL }).pipe(
+    Effect.provideService(CliOutput.Formatter, {
+      ...CliOutput.defaultFormatter(),
+      formatVersion: (_name, version) => version,
+    }),
+  )
 }).pipe(
   Effect.catchCause((cause) =>
     Effect.logError("cli process failed", {
