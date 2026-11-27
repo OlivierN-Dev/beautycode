@@ -27,6 +27,22 @@ test("dessein is the default primary agent and OpenCode's general agents are gon
   expect(agents.find((agent) => agent.id === "explore")).toMatchObject({ mode: "subagent", hidden: true })
 })
 
+test("with Dessein's plugin disabled like any internal plugin, OpenCode's agents return", async () => {
+  await using bench = await Bench.start({ config: { plugins: ["-dessein"] } })
+  const agents = await listAgents(bench)
+  const ids = agents.map((agent) => agent.id)
+
+  expect(agents[0]).toMatchObject({ id: "build", mode: "primary" })
+  expect(ids).toContain("plan")
+  expect(ids).toContain("general")
+  expect(ids).not.toContain("dessein")
+
+  bench.model.enqueue(Script.text("Hi"))
+  const session = await bench.opencode.sessions.create({ location: { directory: bench.directory } })
+  await bench.prompt(session.id, "Hello")
+  expect(bench.model.requests[0]?.system.join("\n\n")).not.toContain("You are Dessein")
+})
+
 test("dessein's agent prompt and rule files follow OpenCode's base prompt, in the order of PROMPTS.md", async () => {
   await using bench = await Bench.start()
   bench.model.enqueue(Script.text("Bonjour"))
