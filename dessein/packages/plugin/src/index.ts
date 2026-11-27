@@ -4,6 +4,10 @@ import { Effect } from "effect"
 import { defaultAgent, disabled, files, find, hidden } from "./agents"
 import { layers } from "./context"
 import { memoryUses, projectMemory, withoutProjectInstructions } from "./context/memory"
+import { Definition } from "./rpc"
+import { store } from "./state"
+import { empty } from "./state/schema"
+import * as ScreenStatus from "./tools/screen-status"
 
 /** Plugin id: `"plugins": ["-dessein"]` in `dessein.json` disables it, like any internal plugin. */
 export const id = "dessein"
@@ -65,6 +69,22 @@ export const Plugin = define({
           event.options.temperature = agent.temperature
       }),
     )
+
+    // Screen state: `dessein/state.json` is written by `screen_status` only, and every write is published as
+    // `rpc.dessein.state.changed`, which clients follow after reading `state.get`.
+    const states = store(ctx.location.directory)
+    const rpc = yield* ctx.rpc
+      .register(Definition, {
+        // A state file that no longer matches the schema reads as the empty state, rather than failing the client.
+        "state.get": () => states.read.pipe(Effect.orElseSucceed(() => empty)),
+        "captures.list": () => Effect.succeed([]),
+      })
+      .pipe(Effect.orDie)
+    const published = (state: typeof empty) =>
+      rpc.events
+        .emit("state.changed", state)
+        .pipe(Effect.catchCause((cause) => Effect.logWarning("failed to publish a state change", { cause })))
+    yield* ctx.tool.transform((editor) => editor.add(ScreenStatus.tool(states, published))).pipe(Effect.orDie)
   }),
 })
 
