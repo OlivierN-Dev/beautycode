@@ -33,7 +33,9 @@
     "random": "echo 'Random script'",
     "sso": "aws sso login --sso-session=opencode --no-browser",
     "test": "echo 'do not run tests from root' && exit 1",
-    "test:dessein": "bun test --cwd dessein packages"
+    "test:dessein": "bun test --cwd dessein packages",
+    "test:opencode": "GITHUB_ACTIONS=false bun turbo test --concurrency=3 --filter='./packages/*'",
+    "ci": "bun dessein/packages/ci/src/main.ts"
   },
   "workspaces": {
     "packages": [
