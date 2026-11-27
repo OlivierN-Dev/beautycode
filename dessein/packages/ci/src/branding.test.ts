@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { leaks } from "./branding"
 
 // The branding check, driven as CI runs it: a command that exits 0 or 1.
 // A fake binary stands in for `dessein` so a test can put any text in its help.
@@ -64,7 +65,8 @@ function check(binary: string) {
 describe("branding check", () => {
   test("exits 0 when no help output names OpenCode, except OpenCode Zen and the base version", () => {
     const result = check(fakeBinary("clean"))
-    expect(result.output).toContain("dessein mcp list --help")
+    expect(result.output).toContain("checked dessein mcp list --help")
+    expect(result.output).toContain("checked the home screen")
     expect(result.code).toBe(0)
   }, 120_000)
 
@@ -79,4 +81,18 @@ describe("branding check", () => {
     const result = check(fakeBinary("version", { version: "OpenCode 0.1.0 (opencode 2.4.1)\n" }))
     expect(result.code).toBe(1)
   }, 120_000)
+})
+
+describe("leaks", () => {
+  const frame = (row: string) => ({ source: "the home screen", text: `\n   ${row}   \n  Ask anything…\n` })
+
+  test("finds OpenCode's block-letter wordmark in a home screen frame", () => {
+    expect(leaks(frame("█▀▀█ █▀▀█ █▀▀█ █▀▀▄ █▀▀▀ █▀▀█ █▀▀█ █▀▀█"))).toEqual([
+      { source: "the home screen", line: "█▀▀█ █▀▀█ █▀▀█ █▀▀▄ █▀▀▀ █▀▀█ █▀▀█ █▀▀█" },
+    ])
+  })
+
+  test("lets Dessein's wordmark and the OpenCode Zen provider through", () => {
+    expect(leaks(frame("█▀▀█ █▀▀█ █▀▀▀ █▀▀▀ █▀▀█ ▀ █▀▀▄  OpenCode Zen"))).toEqual([])
+  })
 })

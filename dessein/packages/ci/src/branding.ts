@@ -1,6 +1,7 @@
 // `bun run check:branding`: fails when a user-visible text names OpenCode.
 // Scanned: `dessein --version`, `dessein --help` and every sub-command's help, found by walking the
-// SUBCOMMANDS sections. Allowed: the "OpenCode Zen" provider, and the base version in `--version`.
+// SUBCOMMANDS sections, and a text render of the home screen (`dessein/packages/tui/script/home-frame.ts`).
+// Allowed: the "OpenCode Zen" provider, and the base version in `--version`.
 import path from "node:path"
 import { root } from "./repo"
 
@@ -8,15 +9,16 @@ export type Output = { source: string; text: string }
 export type Leak = { source: string; line: string }
 
 const allowed = [/OpenCode Zen/g]
+// The first row of OpenCode's block-letter wordmark ("open"), which no text search for the name would find.
+const wordmark = "█▀▀█ █▀▀█ █▀▀█ █▀▀▄"
 const allowedInVersion = [/\(opencode \d+\.\d+\.\d+[^)]*\)/g]
 
-/** The lines of an output that name OpenCode once the allowed mentions are removed. */
+/** The lines of an output that name OpenCode, or draw its wordmark, once the allowed mentions are removed. */
 export function leaks(output: Output, extra: RegExp[] = []): Leak[] {
   return output.text
     .split("\n")
-    .filter((line) =>
-      /opencode/i.test([...allowed, ...extra].reduce((rest, pattern) => rest.replace(pattern, ""), line)),
-    )
+    .map((line) => [...allowed, ...extra].reduce((rest, pattern) => rest.replace(pattern, ""), line))
+    .filter((line) => /opencode/i.test(line) || line.includes(wordmark))
     .map((line) => ({ source: output.source, line: line.trim() }))
 }
 
@@ -48,6 +50,16 @@ export function helpOutputs(exec: Exec, parent: string[] = []): Output[] {
   ]
 }
 
+function homeScreen(): Output {
+  const result = Bun.spawnSync(["bun", "script/home-frame.ts"], {
+    cwd: path.join(root, "dessein/packages/tui"),
+    stdout: "pipe",
+    stderr: "pipe",
+  })
+  if (result.exitCode !== 0) throw new Error(`the home screen render failed:\n${result.stderr.toString()}`)
+  return { source: "the home screen", text: result.stdout.toString() }
+}
+
 function main() {
   const binary = process.env.DESSEIN_BINARY ?? path.join(root, "packages/cli/dist/dessein-linux-x64/bin/dessein")
   const exec: Exec = (args) => {
@@ -59,7 +71,7 @@ function main() {
     return { code: result.exitCode, text: result.stdout.toString() + result.stderr.toString() }
   }
   const version = exec(["--version"])
-  const outputs = helpOutputs(exec)
+  const outputs = [...helpOutputs(exec), homeScreen()]
   const found = [
     ...leaks({ source: "dessein --version", text: version.text }, allowedInVersion),
     ...outputs.flatMap((output) => leaks(output)),
