@@ -1,0 +1,97 @@
+import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { OpenCode } from "@opencode/sdk"
+import { ScriptedModel, baseURL, modelID, titleModelID } from "./model"
+
+export const providerID = "bench"
+
+export interface StartOptions {
+  /** Merged over the bench config (the simulated provider and model). */
+  readonly config?: Readonly<Record<string, unknown>>
+  /** Extra host options, merged over the bench defaults. */
+  readonly host?: OpenCode.CreateOptions
+}
+
+export interface Bench {
+  /** The in-process OpenCode host, driven through its public API. */
+  readonly opencode: OpenCode.Interface
+  /** The simulated model: script its turns, read the requests it received. */
+  readonly model: ScriptedModel
+  /** Temporary project folder, removed on close. */
+  readonly directory: string
+  /** URLs of every outbound request that was not for the simulated model; each one was refused. */
+  readonly outbound: ReadonlyArray<string>
+  /** Sends a message and waits until the session is idle. */
+  readonly prompt: (sessionID: string, text: string) => Promise<void>
+  /** Text of each assistant message of the session, in order. */
+  readonly assistantText: (sessionID: string) => Promise<ReadonlyArray<string>>
+  readonly close: () => Promise<void>
+  readonly [Symbol.asyncDispose]: () => Promise<void>
+}
+
+export async function start(options: StartOptions = {}): Promise<Bench> {
+  const root = await mkdtemp(path.join(tmpdir(), "dessein-bench-"))
+  const directory = path.join(root, "project")
+  await mkdir(directory)
+  const model = new ScriptedModel()
+  const outbound: string[] = []
+
+  const fetch = async (input: Request | string | URL, init?: RequestInit) => {
+    const request = new Request(input, init)
+    if (request.method === "POST" && request.url === `${baseURL}/chat/completions`) return model.handle(request)
+    outbound.push(request.url)
+    throw new TypeError(`The contract bench refuses outbound requests: ${request.method} ${request.url}`)
+  }
+
+  const opencode = await OpenCode.create({
+    models: { fetch: false },
+    fs: { filewatcher: false },
+    fetch,
+    ...options.host,
+    config: {
+      directory: path.join(root, "config"),
+      content: JSON.stringify({
+        model: `${providerID}/${modelID}`,
+        // Session titles are generated in parallel with the turn; a model of their own keeps them out of the script.
+        agents: { title: { model: `${providerID}/${titleModelID}` } },
+        providers: {
+          [providerID]: {
+            name: "Contract bench",
+            package: "@opencode/ai/providers/openai-compatible",
+            settings: { baseURL, apiKey: "bench" },
+            models: { [modelID]: {}, [titleModelID]: {} },
+          },
+        },
+        ...options.config,
+      }),
+      ...options.host?.config,
+    },
+  })
+
+  const close = async () => {
+    await opencode.close()
+    await rm(root, { recursive: true, force: true })
+  }
+
+  return {
+    opencode,
+    model,
+    directory,
+    outbound,
+    prompt: async (sessionID, text) => {
+      await opencode.sessions.prompt({ sessionID, text })
+      await opencode.experimental.session.wait({ sessionID })
+    },
+    assistantText: async (sessionID) => {
+      const messages = await opencode.message.list({ sessionID, order: "asc" })
+      return messages.data.flatMap((message) =>
+        message.type === "assistant"
+          ? [message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("")]
+          : [],
+      )
+    },
+    close,
+    [Symbol.asyncDispose]: close,
+  }
+}
