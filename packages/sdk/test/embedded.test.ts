@@ -218,7 +218,11 @@ it.live(
   () =>
     withEmbedded("opencode-embedded-", (fixture) =>
       Effect.gen(function* () {
-        const opencode = yield* fixture.sdk.OpenCode.create({ events: { persist: true } })
+        // Dessein patch #7: this test asserts upstream's "build" agent, which @dessein/plugin disables.
+        const opencode = yield* fixture.sdk.OpenCode.create({
+          events: { persist: true },
+          config: { content: JSON.stringify({ plugins: ["-dessein"] }) },
+        })
         const id = sessionID(fixture)
         const model = fixture.sdk.Model.Ref.make({
           id: fixture.sdk.Model.ID.make("embedded"),

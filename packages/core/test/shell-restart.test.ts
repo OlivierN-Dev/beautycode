@@ -31,6 +31,7 @@ import { recordingEnvironmentLayer } from "./fixture/environment"
 import { tempGlobalLayer } from "./fixture/global"
 import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
+import { withoutDessein } from "./fixture/without-dessein"
 import { testEffect } from "./lib/effect"
 import { permissionLayer } from "./lib/permission"
 
@@ -92,6 +93,7 @@ const world = Effect.gen(function* () {
           Permission.node.replace(permissionLayer({ assert: () => Effect.void })),
           Watcher.node.replace(Watcher.configured({ enabled: false })),
           offlineModels,
+          withoutDessein,
           model,
         ],
       ),

@@ -29,6 +29,7 @@ import { tempGlobalLayer } from "./fixture/global"
 import { initRepo } from "./fixture/git"
 import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
+import { withoutDessein } from "./fixture/without-dessein"
 import { testEffect } from "./lib/effect"
 
 const counters = { catalogLookups: 0, azureModelEdits: 0, gitSpawns: [] as string[], gitLookups: 0 }
@@ -116,6 +117,7 @@ const it = testEffect(
     llmLayer,
     AppNodeBuilder.build(LayerNode.group([Session.node, LocationServiceMap.node]), [
       Global.node.replace(tempGlobalLayer),
+      withoutDessein,
       offlineModels,
       Watcher.node.replace(Watcher.configured({ enabled: false })),
       LayerNodePlatform.llmClient.replace(llmLayer),

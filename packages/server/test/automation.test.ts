@@ -29,7 +29,8 @@ it.live(
       const ask = path.join(dir, "ask")
       yield* Effect.promise(async () => {
         await Promise.all([global, enabled, ask].map((item) => fs.mkdir(item, { recursive: true })))
-        await fs.writeFile(path.join(global, "dessein.json"), JSON.stringify({ automations: true }))
+        // Dessein patch #7: these automations target upstream's "general" subagent, which @dessein/plugin disables.
+        await fs.writeFile(path.join(global, "dessein.json"), JSON.stringify({ automations: true, plugins: ["-dessein"] }))
         await fs.writeFile(path.join(enabled, "dessein.json"), JSON.stringify({}))
         await fs.writeFile(path.join(ask, "dessein.json"), JSON.stringify({ permission: { execute: "ask" } }))
       })
@@ -253,6 +254,9 @@ it.live("starts one child for a due automation when two servers share a database
       fs.writeFile(
         path.join(dir, "dessein.json"),
         JSON.stringify({
+          // Dessein patch #6: automations are off by default. Patch #7: "general" is disabled by @dessein/plugin.
+          automations: true,
+          plugins: ["-dessein"],
           // Exercise the child's durable prompt and wake, not inference through a default provider.
           policies: [{ action: "provider.use", resource: "*", effect: "deny" }],
         }),

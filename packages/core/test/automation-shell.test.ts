@@ -24,11 +24,13 @@ import path from "node:path"
 import { offlineModels } from "./fixture/models"
 import { disabledPersistentPtyLayer } from "./fixture/persistent-pty"
 import { tmpdirScoped } from "./fixture/tmpdir"
+import { withoutDessein } from "./fixture/without-dessein"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(
   AppNodeBuilder.build(LayerNode.group([Automation.node, Bus.node, Database.node, Instance.node, Session.node]), [
     offlineModels,
+    withoutDessein,
     PersistentPty.node.replace(disabledPersistentPtyLayer),
     SessionExecution.node.replace(
       Layer.mock(SessionExecution.Service, { wake: () => Effect.die("Shell actions must not wake a session") }),

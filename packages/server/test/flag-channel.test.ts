@@ -47,7 +47,8 @@ const runChannel = (channel: "dev" | "latest") =>
         {
           app: { channel, version: "test" },
           database: { path: ":memory:" },
-          config: { project: false, claude: false },
+          // Dessein patch #7: this test creates a session with upstream's "build" agent, which @dessein/plugin disables.
+          config: { project: false, claude: false, content: JSON.stringify({ plugins: ["-dessein"] }) },
           models: { fetch: false, snapshot: false },
           fs: { filewatcher: false, fff: false },
         },

@@ -94,6 +94,8 @@ test("streams the parent's response to a subagent report after end_turn", async 
   })
   const acp = fixture.spawn()
   await initialize(acp)
+  // Dessein patch #7: the child runs upstream's "general" subagent, which @dessein/plugin disables.
+  await Bun.write(path.join(fixture.home, "dessein.json"), JSON.stringify({ plugins: ["-dessein"] }))
   const { sessionId } = await newSession(acp, fixture.home)
   const response = expectOk(
     await acp.request<PromptResponse>("session/prompt", {

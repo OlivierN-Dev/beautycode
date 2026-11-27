@@ -1,6 +1,7 @@
 import { expect } from "bun:test"
 import { App } from "@opencode/core/app"
 import { Bus } from "@opencode/core/bus"
+import { Config } from "@opencode/core/config"
 import { Database } from "@opencode/core/database/database"
 import { llmClient } from "@opencode/core/effect/app-node-platform"
 import { Watcher } from "@opencode/core/filesystem/watcher"
@@ -148,6 +149,10 @@ it.live(
                 })
                 const bindings: LayerNode.Replacements = [
                   ...replacements,
+                  // Dessein patch #7: this test asserts upstream's "build" agent, which @dessein/plugin disables.
+                  Config.node.replace(
+                    Config.configured({ project: false, global: false, content: JSON.stringify({ plugins: ["-dessein"] }) }),
+                  ),
                   Instance.node.replace(Layer.succeed(Instance.Service, selector)),
                   LocationServiceMap.node.replace(Layer.succeed(LocationServiceMap.Service, locations)),
                 ]

@@ -136,6 +136,8 @@ function project(
       Bun.write(
         path.join(tmp.path, "dessein.json"),
         JSON.stringify({
+          // Dessein patch #7: this test asserts upstream's "build" agent, which @dessein/plugin disables.
+          plugins: ["-dessein"],
           agents: { reviewer: { mode: "subagent", model: "test/child" } },
           ...(format === "markdown" ? {} : { commands: { review: definition } }),
         }),

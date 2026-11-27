@@ -542,7 +542,8 @@ it.live("routes pending requests through the Session's instance", () =>
       config: {
         directory: config.path,
         project: false,
-        content: JSON.stringify({ permissions: [{ action: "shell", resource: "*", effect: "ask" }] }),
+        // Dessein patch #7: the default agent must be upstream's "build"; @dessein/plugin replaces it.
+        content: JSON.stringify({ plugins: ["-dessein"], permissions: [{ action: "shell", resource: "*", effect: "ask" }] }),
       },
     })
     const created = (yield* Effect.promise(() =>
