@@ -36,7 +36,8 @@
     "test:dessein": "bun run --filter './dessein/packages/*' test",
     "test:opencode": "GITHUB_ACTIONS=false bun turbo test --concurrency=3 --filter='./packages/*'",
     "ci": "bun dessein/packages/ci/src/main.ts",
-    "check:branding": "bun dessein/packages/ci/src/branding.ts"
+    "check:branding": "bun dessein/packages/ci/src/branding.ts",
+    "merge:upstream": "bun dessein/packages/ci/src/merge-main.ts"
   },
   "workspaces": {
     "packages": [
