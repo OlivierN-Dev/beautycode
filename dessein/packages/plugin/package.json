@@ -10,6 +10,7 @@
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
+    "@dessein/tokens": "workspace:*",
     "@opencode/plugin": "workspace:*",
     "effect": "catalog:"
   },
