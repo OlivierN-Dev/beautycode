@@ -141,6 +141,18 @@ export function decodePolicy(text: string): Policy | undefined {
   if (input.autoupdate === true) return "auto"
 }
 
+/**
+ * The update policy from the global config files, lowest priority first (`undefined` for a missing file).
+ * Dessein patch #6: without an update setting, update checks are disabled.
+ */
+export function policy(texts: ReadonlyArray<string | undefined>): Policy {
+  return (
+    texts
+      .map((text) => (text === undefined ? undefined : decodePolicy(text)))
+      .findLast((value) => value !== undefined) ?? "disable"
+  )
+}
+
 const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
   const global = yield* Global.Service
@@ -196,13 +208,10 @@ const make = Effect.gen(function* () {
   const npm = prefixNpm ?? "npm"
 
   const readPolicy = Effect.fnUntraced(function* () {
-    const values = yield* Effect.forEach(["config.json", "dessein.json", "dessein.jsonc"], (name) =>
-      fs.readFileString(path.join(global.config, name)).pipe(
-        Effect.map(decodePolicy),
-        Effect.orElseSucceed(() => undefined),
-      ),
+    const texts = yield* Effect.forEach(["config.json", "dessein.json", "dessein.jsonc"], (name) =>
+      fs.readFileString(path.join(global.config, name)).pipe(Effect.orElseSucceed(() => undefined)),
     )
-    return values.findLast((value) => value !== undefined) ?? "notify"
+    return policy(texts)
   })
 
   const exec = Effect.fnUntraced(function* (command: string[], timeout: Duration.Input = "30 seconds") {

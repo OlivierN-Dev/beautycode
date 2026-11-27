@@ -125,18 +125,23 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
               process.env.OPENCODE_CONFIG_PROJECT_DISABLE ?? process.env.OPENCODE_DISABLE_PROJECT_CONFIG,
             ),
             // Config reads .claude only for skills; CLAUDE.md is gated under instructions.
-            claude: !(
-              truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
-              truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
-            ),
+            // Dessein patch #6: off unless DESSEIN_ENABLE_CLAUDE_CODE (read as OPENCODE_ENABLE_CLAUDE_CODE) is set.
+            claude:
+              truthy(process.env.OPENCODE_ENABLE_CLAUDE_CODE) &&
+              !(
+                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
+                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
+              ),
             file: process.env.OPENCODE_CONFIG,
             content: process.env.OPENCODE_CONFIG_CONTENT,
           },
           instructions: {
-            claude: !(
-              truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
-              truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT)
-            ),
+            claude:
+              truthy(process.env.OPENCODE_ENABLE_CLAUDE_CODE) &&
+              !(
+                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
+                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT)
+              ),
           },
           windows: {
             gitbash: process.env.OPENCODE_GIT_BASH_PATH,
