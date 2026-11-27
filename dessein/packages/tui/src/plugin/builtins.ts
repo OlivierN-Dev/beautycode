@@ -1,3 +1,4 @@
+import SidebarScreens from "../feature-plugins/dessein/screens"
 import HomeFooter from "../feature-plugins/home/footer"
 import PromptBtw from "../feature-plugins/prompt/btw"
 import PromptFooter from "../feature-plugins/prompt/footer"
@@ -23,6 +24,8 @@ export const builtins = [
   SidebarMcp,
   SidebarTodo,
   SidebarFooter,
+  // Dessein: replaces the sidebar content with the screens' state.
+  SidebarScreens,
   Notifications,
   Plugins,
   Stats,
