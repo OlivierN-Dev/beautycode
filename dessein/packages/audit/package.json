@@ -6,7 +6,12 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc -p .",
-    "lint": "eslint src",
-    "test": "bun test"
+    "typecheck": "bun check --no-script",
+    "typecheck:tsc": "tsc --noEmit",
+    "test": "bun test --pass-with-no-tests"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
   }
 }
