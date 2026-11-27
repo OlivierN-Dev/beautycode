@@ -59,6 +59,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
 ### Prompts et agents
 - **Q15 · Prompt de base gardé.** `system` reste vide.
   - Le prompt de l'agent et les règles vont dans `instructions`, la mémoire du projet passe par `session.hook("context")`.
+  - Sur v2.4.1, qui n'a pas de champ `instructions` (ajouté en v2.4.2), le prompt et les règles passent aussi par `session.hook("context")`, après le prompt de base (décision de l'utilisateur du 27 novembre 2026). Passage à `instructions` lors de la fusion de v2.4.2.
   - Ordre : base OpenCode → agent → règles → mémoire → délégation.
 - **Q16 · Critic et reviewer.** Ils passent par les outils `critique` et `code_review` du plugin :
   - session enfant, message assemblé par le plugin, captures en pièces jointes ;
@@ -206,7 +207,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
   - `@dessein/plugin` déclaré dans `internal.ts`.
   - Les fichiers `agents/*.md` et `rules/*.md` sont importés en texte (intégrés au build).
   - Le plugin enregistre `dessein` (agent par défaut), `art-director`, `ux-architect`, `ui-builder`, `critic` et `reviewer`. `backend` est désactivé.
-  - `build`, `plan` et `general` sont désactivés, `explore` est caché. Le frontmatter (mode, température, outils) est traduit en champs V2 (`request.body`, `permissions`).
+  - `build`, `plan` et `general` sont désactivés, `explore` est caché. Le frontmatter (mode, température, outils) est traduit en champs V2 (`permissions` ; la température passe par `options.temperature` du hook `context`, car v2.4.1 n'envoie pas le `request.body` d'un agent).
 - **Fini quand :** un test de contrat liste les agents et vérifie trois choses :
   - les 6 agents sont présents avec leur mode ;
   - `build`, `plan` et `general` sont absents ;
@@ -214,7 +215,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 
 ### 1.11 Assemblage du prompt
 - **Faire :**
-  - `instructions` = prompt de l'agent + règles de `PROMPTS.md` §3 (complètes, ou `Condensed` si le contexte du modèle est inférieur à 64k).
+  - `instructions` (sur v2.4.1 : le hook `context`, voir Q15) = prompt de l'agent + règles de `PROMPTS.md` §3 (complètes, ou `Condensed` si le contexte du modèle est inférieur à 64k).
   - `session.hook("context")` ajoute la mémoire du projet et `AGENTS.md` selon §3. Le tri par tâche (§5) attend la phase 2.
 - **Fini quand :** un test de contrat capture la requête envoyée au modèle simulé et vérifie trois choses :
   - l'ordre est : base OpenCode, agent, règles, mémoire ;

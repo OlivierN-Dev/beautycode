@@ -43,6 +43,14 @@
         "typescript": "catalog:",
       },
     },
+    "dessein/packages/ci": {
+      "name": "@dessein/ci",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "dessein/packages/contract-tests": {
       "name": "@dessein/contract-tests",
       "version": "0.0.0",
@@ -73,6 +81,10 @@
     "dessein/packages/plugin": {
       "name": "@dessein/plugin",
       "version": "0.0.0",
+      "dependencies": {
+        "@opencode/plugin": "workspace:*",
+        "effect": "catalog:",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "typescript": "catalog:",
@@ -233,6 +245,7 @@
       "version": "2.4.1",
       "dependencies": {
         "@ai-sdk/provider": "3.0.19",
+        "@dessein/plugin": "workspace:*",
         "@effect/platform-node": "catalog:",
         "@effect/platform-node-shared": "catalog:",
         "@effect/sql-sqlite-bun": "catalog:",
@@ -921,6 +934,8 @@
     "@dessein/audit": ["@dessein/audit@workspace:dessein/packages/audit"],
 
     "@dessein/binary-test": ["@dessein/binary-test@workspace:dessein/packages/binary-test"],
+
+    "@dessein/ci": ["@dessein/ci@workspace:dessein/packages/ci"],
 
     "@dessein/contract-tests": ["@dessein/contract-tests@workspace:dessein/packages/contract-tests"],
 
