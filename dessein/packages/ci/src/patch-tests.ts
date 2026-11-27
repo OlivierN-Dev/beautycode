@@ -6,4 +6,6 @@ export const patchTests: Record<string, string[]> = {
   "packages/core": ["test/app-home.test.ts", "test/config/discovery.test.ts", "test/config/config.test.ts"],
   // #1: Global creates its folders under the dessein name.
   "packages/util": ["test/global.test.ts"],
+  // #4: DESSEIN_X is read as OPENCODE_X.
+  "packages/cli": ["test/dessein-env.test.ts"],
 }
