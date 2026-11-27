@@ -103,6 +103,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "catalog:",
+        "tailwindcss": "catalog:",
         "typescript": "catalog:",
       },
     },
