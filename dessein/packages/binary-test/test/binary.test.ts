@@ -28,4 +28,10 @@ describe("dessein binary", () => {
     expect(result.code).toBe(0)
     expect(result.stdout).toBe("0.1.0 (opencode 2.4.1)")
   })
+
+  test("the build produces a dessein executable and no opencode one", () => {
+    const executables = [...new Bun.Glob("*/bin/*").scanSync({ cwd: dist })].map((file) => path.basename(file))
+    expect(executables).toContain("dessein")
+    expect(executables.filter((name) => /^opencode/.test(name))).toEqual([])
+  })
 })
