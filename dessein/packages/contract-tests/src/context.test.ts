@@ -64,13 +64,13 @@ const expected = {
   },
 } as const
 
-test("each subagent receives base prompt, agent prompt, rules, then project memory", async () => {
+test("each subagent receives base prompt, OpenCode's instructions, agent prompt, rules, then project memory", async () => {
   await using bench = await Bench.start({ files: project })
 
   for (const [agent, layer] of Object.entries(expected)) {
     const system = await systemFor(bench, agent)
     const memory = layer.memory.map((name) => `memory marker ${name}`)
-    layers(system, [BASE, layer.prompt, ...layer.rules, "<env>", "# Project memory", ...memory])
+    layers(system, [BASE, "<env>", layer.prompt, ...layer.rules, "# Project memory", ...memory])
     expect(system, agent).toStartWith(BASE)
     // A file not listed for the agent never reaches it.
     for (const name of MEMORY)

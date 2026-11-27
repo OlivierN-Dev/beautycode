@@ -1,5 +1,6 @@
 import type { AgentFile } from "../agents"
 import { rules, type AgentID, type RuleFile } from "../content"
+import { AGENT_INSTRUCTIONS, editInstructions, type Part as SystemPart } from "./instructions"
 
 /**
  * What an agent receives of a rule file: the whole file, its `Condensed` section, or an excerpt by rule ID prefix
@@ -29,12 +30,7 @@ const excerpt = (file: RuleFile, ids: readonly string[], small: "condensed" | un
 
 /** Layer 3 per agent, in the order of PROMPTS.md §3. `slop-tells` is for the critic only: builders never see it. */
 export const ruleUses: Readonly<Record<AgentID, readonly RuleUse[]>> = {
-  dessein: [
-    complete("ux-principles"),
-    complete("shipping"),
-    condensedOnly("craft-floor"),
-    condensedOnly("security"),
-  ],
+  dessein: [complete("ux-principles"), complete("shipping"), condensedOnly("craft-floor"), condensedOnly("security")],
   // TYPE and COLR complete, the rest condensed; on a small model, only the condensed section.
   "art-director": [excerpt("craft-floor", ["TYPE", "COLR"], undefined), condensedOnly("craft-floor")],
   // On a small model: the condensed UX principles and security (the abuse cases); SURF-01 is left out (§4 sizes).
@@ -102,4 +98,36 @@ export function layers(agent: AgentFile, contextTokens: number): readonly string
       return part === undefined ? [] : [ruleText(use.file, part)]
     }),
   ]
+}
+
+const SMALL = 0
+const LARGE = Number.POSITIVE_INFINITY
+const text = (agent: AgentFile, contextTokens: number) => layers(agent, contextTokens).join("\n\n")
+
+/**
+ * The agent's OpenCode `instructions` field, sent exactly as written while the agent is selected, then a leave note
+ * sent once when the session switches to another agent. It carries the small-context layers: OpenCode counts the
+ * instructions before the context hook runs, and the complete rules would make a small model compact at once.
+ * `sizeInstructions` swaps in the complete rules on a large model.
+ */
+export function instructions(agent: AgentFile, name: string): { selected: string; unselected: string } {
+  return {
+    selected: text(agent, SMALL),
+    unselected: `You are no longer the ${name} agent. Stop following the prompt and the rules you were given as the ${name} agent. Keep following anything the user asked for.`,
+  }
+}
+
+/**
+ * On a large-context model, swaps the agent's small-context layers for the large ones in OpenCode's instructions
+ * part. Instructions the user's config set for the agent instead are left as they are.
+ */
+export function sizeInstructions(system: SystemPart[], agent: AgentFile, contextTokens: number): void {
+  if (contextTokens < SMALL_CONTEXT) return
+  const small = text(agent, SMALL)
+  const large = text(agent, LARGE)
+  editInstructions(system, (sources) =>
+    sources.map((source) =>
+      source.key === AGENT_INSTRUCTIONS && source.text === small ? { key: source.key, text: large } : source,
+    ),
+  )
 }

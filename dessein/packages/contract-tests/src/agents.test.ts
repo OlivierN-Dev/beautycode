@@ -43,6 +43,23 @@ test("with Dessein's plugin disabled like any internal plugin, OpenCode's agents
   expect(bench.model.requests[0]?.system.join("\n\n")).not.toContain("You are Dessein")
 })
 
+test("dessein's agent prompt and rule files are its OpenCode instructions", async () => {
+  await using bench = await Bench.start()
+  const agent = (await listAgents(bench))[0]
+
+  // Layers 2 and 3 ride in the agent's `instructions` field, sent exactly as written; `system` stays empty so the
+  // base prompt is kept.
+  expect(agent?.system).toBeUndefined()
+  const instructions = agent?.instructions
+  if (typeof instructions !== "object") throw new Error("dessein's instructions are not { selected, unselected }")
+  expect(instructions.selected).toStartWith("You are Dessein, an art director who also ships code.")
+  // The field holds the small-context rules, which OpenCode can count without compacting a small model; the context
+  // hook sends the complete ones to a large model (next test).
+  expect(instructions.selected).toContain("# UX principles (condensed)\n")
+  expect(instructions.selected).not.toContain("# UX principles\n")
+  expect(instructions.unselected).toContain("You are no longer the dessein agent.")
+})
+
 test("dessein's agent prompt and rule files follow OpenCode's base prompt, in the order of PROMPTS.md", async () => {
   await using bench = await Bench.start()
   bench.model.enqueue(Script.text("Bonjour"))
@@ -54,15 +71,16 @@ test("dessein's agent prompt and rule files follow OpenCode's base prompt, in th
   // The OpenAI-compatible wire format joins the system parts into one system message.
   const system = bench.model.requests[0]?.system.join("\n\n") ?? ""
   expect(system).toStartWith("You are an AI agent running in")
-  const [, agent, ux, shipping, craft, security] = layers(system, [
+  const [, , agent, ux, shipping, craft, security] = layers(system, [
     "You are an AI agent running in",
+    // OpenCode puts an agent's instructions after its own (environment, date), so switching agents keeps the cached
+    // prefix of the session.
+    "<env>",
     "You are Dessein, an art director who also ships code.",
     "# UX principles\n",
     "# Shipping\n",
     "# Craft floor (condensed)\n",
     "# Security (condensed)\n",
-    // OpenCode's own instructions (environment, date) come after the rules, which keeps the cached prefix long.
-    "<env>",
   ])
 
   // The frontmatter is translated, not sent: its temperature lands in the request body.

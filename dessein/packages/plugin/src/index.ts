@@ -2,7 +2,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import type { SessionContext } from "@opencode/plugin/effect/session"
 import { Effect } from "effect"
 import { defaultAgent, disabled, files, find, hidden } from "./agents"
-import { layers } from "./context"
+import { instructions, sizeInstructions } from "./context"
 import { memoryUses, projectMemory, withoutProjectInstructions } from "./context/memory"
 import { Definition } from "./rpc"
 import { store } from "./state"
@@ -29,8 +29,10 @@ export const Plugin = define({
           item.mode = file.mode
           // After any rule already there, so the prompt file's restrictions win; the user's config still comes after.
           item.permissions.push(...file.permissions)
-          // `system` stays empty: a non-empty one replaces OpenCode's base and model-family prompts.
+          // `system` stays empty: a non-empty one replaces OpenCode's base and model-family prompts. Layers 2 and 3
+          // (agent prompt, rule files) are the agent's `instructions`, which OpenCode sends after its own.
           delete item.system
+          item.instructions = instructions(file, item.name)
         })
       }
       editor.default(defaultAgent)
@@ -51,10 +53,9 @@ export const Plugin = define({
         })
     })
 
-    // Layers 2 and 3 (agent prompt, rule files) go right after OpenCode's base prompt, the first system part, and
-    // before OpenCode's own instructions (project files, date, environment), so the cached prefix stays the longest.
-    // On v2.4.2 they move to the agent's `instructions` field (ARCHITECTURE.md, "Assemblage des prompts").
-    // The temperature is set here too: OpenCode does not send an agent's `request.body` to the model.
+    // The context hook sizes layer 3 for the model: the agent's `instructions` carry the `Condensed` sections, swapped
+    // for the complete rules on a large model. The temperature is set here too: OpenCode does not send an agent's
+    // `request.body` to the model.
     // The model's context window, read from the catalog (Q19). A model the catalog cannot answer for counts as large:
     // OpenCode itself gives unknown models 200k tokens.
     const contextOf = (model: SessionContext["model"]) =>
@@ -75,10 +76,12 @@ export const Plugin = define({
         const agent = find(event.agent)
         if (!agent) return
         const contextTokens = yield* contextOf(event.model)
-        event.system.splice(1, 0, ...layers(agent, contextTokens).map((text) => ({ type: "text" as const, text })))
+        sizeInstructions(event.system, agent, contextTokens)
         if (!memoryUses[agent.id].agentsMd) withoutProjectInstructions(event.system)
         const memory = yield* Effect.tryPromise(() => projectMemory(ctx.location.directory, agent.id)).pipe(
-          Effect.catch((error) => Effect.logWarning("Dessein: project memory not read", error).pipe(Effect.as(undefined))),
+          Effect.catch((error) =>
+            Effect.logWarning("Dessein: project memory not read", error).pipe(Effect.as(undefined)),
+          ),
         )
         if (memory !== undefined) event.system.push({ type: "text", text: memory })
         if (agent.temperature !== undefined && event.options.temperature === undefined)

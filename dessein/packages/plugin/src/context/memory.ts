@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 import type { AgentID } from "../content"
+import { editInstructions, INSTRUCTION_FILES, type Part } from "./instructions"
 
 /** The project memory folder, at the project root (ARCHITECTURE.md, "Mémoire du projet"). */
 export const FOLDER = "dessein"
@@ -66,46 +67,10 @@ export async function projectMemory(directory: string, agent: AgentID): Promise<
   return ["# Project memory", "The project's `dessein/` files, as they are now.", ...parts].join("\n\n")
 }
 
-/** OpenCode's instruction source for discovered instruction files: the project's (and the user's) `AGENTS.md`. */
-const INSTRUCTION_FILES = "core/instructions"
-
-type Rendered = { readonly key: string; readonly text: string }
-type Part = { type: "text"; text: string; metadata?: Record<string, unknown> }
-
-const isRendered = (value: unknown): value is Rendered =>
-  typeof value === "object" &&
-  value !== null &&
-  "key" in value &&
-  typeof value.key === "string" &&
-  "text" in value &&
-  typeof value.text === "string"
-
-/** The rendered sources of OpenCode's instructions part (`metadata.experimental.instructions`, experimental). */
-function sources(part: Part): readonly Rendered[] | undefined {
-  const experimental = part.metadata?.["experimental"]
-  if (typeof experimental !== "object" || experimental === null || !("instructions" in experimental)) return undefined
-  const list = experimental.instructions
-  return Array.isArray(list) && list.every(isRendered) ? list : undefined
-}
-
 /**
  * Removes the instruction files (`AGENTS.md`) from OpenCode's instructions part, for agents that must not receive
- * them, and keeps its other sources (date, environment, skills) in their order. OpenCode joins sources with a blank
- * line (`packages/core/src/instructions/index.ts`), so the text is rebuilt the same way.
+ * them, and keeps its other sources (date, environment, skills, the agent's own instructions) in their order.
  */
 export function withoutProjectInstructions(system: Part[]): void {
-  const index = system.findIndex((part) => sources(part) !== undefined)
-  const part = system[index]
-  const found = part && sources(part)
-  if (!part || !found?.some((source) => source.key === INSTRUCTION_FILES)) return
-  const kept = found.filter((source) => source.key !== INSTRUCTION_FILES)
-  if (kept.length === 0) {
-    system.splice(index, 1)
-    return
-  }
-  system[index] = {
-    ...part,
-    text: kept.map((source) => source.text).join("\n\n"),
-    metadata: { ...part.metadata, experimental: { instructions: kept } },
-  }
+  editInstructions(system, (sources) => sources.filter((source) => source.key !== INSTRUCTION_FILES))
 }
