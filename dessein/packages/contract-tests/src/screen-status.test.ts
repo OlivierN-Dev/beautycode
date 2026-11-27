@@ -94,3 +94,35 @@ test("state.get returns the state screen_status recorded, and dessein/state.json
   expect(await getState(bench)).toEqual(expected)
   expect(await stateFile(bench).json()).toEqual(expected)
 })
+
+/** Text of the last tool result the simulated model received. */
+const lastToolResult = (bench: Bench.Bench) => {
+  const messages = bench.model.requests.at(-1)?.body["messages"]
+  if (!Array.isArray(messages)) return ""
+  const tool: unknown = messages.findLast((message: { role?: unknown }) => message.role === "tool")
+  return JSON.stringify(tool)
+}
+
+test("an update that breaks the state schema is refused: nothing is written and no event is emitted", async () => {
+  await using bench = await Bench.start()
+  const watch = watchStateChanges(bench)
+  await watch.connected
+
+  bench.model.enqueue(
+    Script.toolCall("screen_status", { screen: "bookings-list", event: { mode: "operate", step: "spec", round: 0 } }),
+    // A new screen needs its surface mode.
+    Script.toolCall("screen_status", { screen: "checkout", event: { step: "spec" } }),
+    Script.text("Refused."),
+  )
+  const session = await bench.opencode.sessions.create({ location: { directory: bench.directory } })
+  await bench.prompt(session.id, "Start the bookings list, then the checkout")
+
+  expect(lastToolResult(bench)).toContain("does not match the state schema")
+  expect(await stateFile(bench).json()).toEqual(pilot)
+  expect(await getState(bench)).toEqual(pilot)
+  // Events are published before the tool returns, so a second one would have arrived by now.
+  await watch.until(1)
+  await Bun.sleep(100)
+  await watch.stop()
+  expect(watch.received).toEqual([pilot])
+})
