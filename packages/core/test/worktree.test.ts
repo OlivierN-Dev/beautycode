@@ -896,7 +896,7 @@ describe("Worktree", () => {
       const documents = [
         new Document({
           type: "document",
-          path: abs(path.join(input.root.path, "opencode.json")),
+          path: abs(path.join(input.root.path, "dessein.json")),
           info: new Info({ worktree: { directory: "outer" } }),
         }),
         new Document({
