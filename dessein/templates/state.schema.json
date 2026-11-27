@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dessein/state.json",
+  "type": "object",
+  "required": [
+    "version",
+    "gates",
+    "screens"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "gates": {
+      "type": "object",
+      "required": [
+        "direction",
+        "pilot"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "pending",
+            "approved"
+          ]
+        },
+        "pilot": {
+          "enum": [
+            "pending",
+            "approved"
+          ]
+        }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "step",
+          "round",
+          "verdict"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "persuade",
+              "operate",
+              "read",
+              "experience"
+            ]
+          },
+          "step": {
+            "enum": [
+              "spec",
+              "build",
+              "render",
+              "review",
+              "done"
+            ]
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "verdict": {
+            "enum": [
+              "PASS",
+              "REVISE",
+              "ESCALATE",
+              "UNVERIFIED",
+              "SELF-PASS",
+              null
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "degraded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "open_issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accepted_by_user": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

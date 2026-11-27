@@ -1,0 +1,13 @@
+Dessein includes code from OpenCode (https://github.com/anomalyco/opencode),
+licensed under the MIT License. The OpenCode copyright and licence notice are
+kept in packages/opencode/LICENSE.
+
+Dessein is not affiliated with or endorsed by the OpenCode team.
+
+The rule files in rules/ are written in our own words and draw on ideas from:
+- frontend-craft (nattergabriel)
+- Impeccable (pbakaus), Apache-2.0
+- No Slop UI (LeoStehlik), MIT
+- Modern Web Guidance (GoogleChrome), Apache-2.0
+- OWASP Top 10:2025, ASVS and Cheat Sheet Series
+- WCAG 2.2

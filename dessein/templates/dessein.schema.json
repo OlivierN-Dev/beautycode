@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dessein.json",
+  "type": "object",
+  "properties": {
+    "preset": {
+      "enum": [
+        "free",
+        "balanced",
+        "max"
+      ],
+      "default": "balanced"
+    },
+    "agents": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "dessein",
+          "art-director",
+          "ux-architect",
+          "ui-builder",
+          "backend",
+          "critic",
+          "reviewer"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "threshold": {
+          "type": "number",
+          "default": 75
+        },
+        "maxRounds": {
+          "type": "integer",
+          "default": 2
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "maxCost": {
+          "type": "number",
+          "description": "Plafond de coût de la session, dans la devise du fournisseur"
+        },
+        "warnAt": {
+          "type": "number",
+          "default": 0.8
+        }
+      }
+    }
+  }
+}
