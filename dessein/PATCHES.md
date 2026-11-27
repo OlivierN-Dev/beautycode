@@ -20,7 +20,7 @@ Règle : on ne modifie le code d'OpenCode (tout ce qui n'est pas sous `dessein/`
 | 7 | `packages/core/src/plugin/internal.ts`, `packages/core/package.json` | `@dessein/plugin` ajouté aux plugins internes (`post`) | Le plugin est toujours chargé, et désactivable comme les autres | Prévu |
 | 8 | `packages/cli/src/commands/handlers/default.ts`, `packages/cli/package.json` | Le CLI lance `@dessein/tui` au lieu de `@opencode/tui` | Notre TUI, partie de la même base | Prévu |
 | 9 | `package.json` (racine), `bun.lock`, `packages/cli/script/build.ts` | Workspaces : ajout de `dessein/packages/*` ; retrait des paquets supprimés ; build `--skip-web-ui` par défaut | Monorepo unique | Prévu |
-| 10 | Suppression de dossiers | Retirés : `packages/{app,desktop,session-ui,gui-plugins,stories,nav-menus,cli-rs,process-daemon,identity}`, `packages/data/*`, `packages/plugins/figma`, `services/*`, `sdks/vscode`, `salesforce/`, `README.*.md` traduits, `.github/` d'upstream | TUI seule ; `bun install` sans Electron ; ~5 300 fichiers au lieu de ~11 400 | Prévu |
+| 10 | Suppression de dossiers | Retirés : `packages/{app,desktop,session-ui,gui-plugins,stories,nav-menus,cli-rs,process-daemon,identity}`, `packages/data/*`, `packages/plugins/figma`, `services/*`, `sdks/vscode`, `salesforce/`, `README.*.md` traduits, `.github/` d'upstream sauf `.github/TEAM_MEMBERS` (lu par `packages/script` à chaque build) | TUI seule ; `bun install` sans Electron ; ~5 300 fichiers au lieu de ~11 400 | Prévu |
 
 ### Abandonnés (faisables par l'API de plugins V2)
 
