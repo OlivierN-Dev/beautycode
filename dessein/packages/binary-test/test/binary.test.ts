@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test"
-import { existsSync } from "node:fs"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
 import path from "node:path"
 
 // Seam 2: the compiled binary, driven only through its command line.
@@ -33,5 +34,43 @@ describe("dessein binary", () => {
     const executables = [...new Bun.Glob("*/bin/*").scanSync({ cwd: dist })].map((file) => path.basename(file))
     expect(executables).toContain("dessein")
     expect(executables.filter((name) => /^opencode/.test(name))).toEqual([])
+  })
+
+  test("service start and status answer, and the service registers under Dessein's state folder", () => {
+    const home = mkdtempSync(path.join(tmpdir(), "dessein-binary-"))
+    const env = {
+      HOME: home,
+      XDG_CONFIG_HOME: path.join(home, "config"),
+      XDG_DATA_HOME: path.join(home, "data"),
+      XDG_STATE_HOME: path.join(home, "state"),
+      XDG_CACHE_HOME: path.join(home, "cache"),
+    }
+    try {
+      const start = run(["service", "start"], env)
+      expect(start.stderr).toBe("")
+      expect(start.code).toBe(0)
+      const status = run(["service", "status"], env)
+      expect(status.code).toBe(0)
+      expect(status.stdout).toStartWith("http://")
+
+      const state = path.join(home, "state")
+      expect(readdirSync(state)).toEqual(["dessein"])
+      const registration = readdirSync(path.join(state, "dessein")).find((file) => /^service.*\.json$/.test(file))
+      expect(registration).toBeDefined()
+      const info: unknown = JSON.parse(readFileSync(path.join(state, "dessein", registration ?? ""), "utf8"))
+      expect(info).toMatchObject({ url: status.stdout })
+
+      // The daemon was spawned as `dessein serve --service`.
+      const pid = (info as { pid: number }).pid
+      const command = readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean)
+      expect(command.map((arg, index) => (index === 0 ? path.basename(arg) : arg))).toEqual([
+        "dessein",
+        "serve",
+        "--service",
+      ])
+    } finally {
+      run(["service", "stop"], env)
+      rmSync(home, { recursive: true, force: true })
+    }
   })
 })
