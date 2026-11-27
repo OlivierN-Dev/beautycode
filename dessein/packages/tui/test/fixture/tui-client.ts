@@ -175,6 +175,9 @@ export function createFetch(override?: FetchHandler, events?: ReturnType<typeof 
     if (url.pathname === "/api/experimental/migration/v1") return json({ status: "completed" })
     // The prompt footer reads the routed session's goal from the goal plugin's RPC; no fixture sets one.
     if (url.pathname === "/api/rpc/opencode.goal/get") return json({ output: null })
+    // The sidebar reads the screens' state from Dessein's RPC; a project without dessein/state.json has none.
+    if (url.pathname === "/api/rpc/dessein/state.get")
+      return json({ output: { version: 1, gates: { direction: "pending", pilot: "pending" }, screens: [] } })
     throw new Error(`unexpected request: ${url.pathname}`)
   }
   fetch.preconnect = () => {}

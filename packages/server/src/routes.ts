@@ -11,6 +11,7 @@ import { EventLogger } from "@opencode/core/event-logger"
 import { FileSystemSearch } from "@opencode/core/filesystem/search"
 import { Credential } from "@opencode/core/credential"
 import { Config } from "@opencode/core/config"
+import { ConfigDefaults } from "@opencode/core/config/defaults"
 import { PermissionSaved } from "@opencode/core/permission/saved"
 import { PtyTicket } from "@opencode/core/pty/ticket"
 import { PersistentPty } from "@opencode/core/persistent-pty"
@@ -174,15 +175,17 @@ function makeRoutes(
     Config.node.replace(
       Config.configured({
         project: options.config?.project,
-        claude: options.config?.claude,
+        // Dessein patch #6: Claude compatibility and data-sending features are off unless asked for.
+        claude: options.config?.claude === true,
         file: options.config?.file,
         content: options.config?.content,
+        defaults: ConfigDefaults.info,
       }),
     ),
     InstructionDiscovery.node.replace(
       InstructionDiscovery.configured({
         project: options.config?.project,
-        claude: options.instructions?.claude,
+        claude: options.instructions?.claude === true,
       }),
     ),
     ShellSelect.node.replace(ShellSelect.configured({ gitbash: options.windows?.gitbash })),

@@ -35,6 +35,7 @@ export const ServerOptions = Schema.Struct({
     Schema.Struct({
       directory: Schema.optional(Schema.String),
       project: Schema.optional(Schema.Boolean),
+      // Dessein patch #6: only true reads ~/.claude and project .claude dirs.
       claude: Schema.optional(Schema.Boolean),
       file: Schema.optional(Schema.String),
       content: Schema.optional(Schema.String),
@@ -42,7 +43,7 @@ export const ServerOptions = Schema.Struct({
   ),
   instructions: Schema.optional(
     Schema.Struct({
-      // false skips the per-directory and ~/.claude/CLAUDE.md fallbacks.
+      // Dessein patch #6: only true reads the per-directory and ~/.claude/CLAUDE.md fallbacks.
       claude: Schema.optional(Schema.Boolean),
     }),
   ),

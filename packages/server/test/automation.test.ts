@@ -210,6 +210,8 @@ it.live(
 it.live("runs due automations in standalone ServerProcess.start without lifecycle", () =>
   Effect.gen(function* () {
     const dir = (yield* tmpdirScoped("opencode-automation-serve-")).path
+    // Dessein patch #6: automations are off by default.
+    yield* Effect.promise(() => fs.writeFile(path.join(dir, "dessein.json"), JSON.stringify({ automations: true })))
     const server = yield* startServer(dir)
     const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
 
