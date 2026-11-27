@@ -69,6 +69,8 @@ export const Options = Schema.Struct({
   claude: Schema.optional(Schema.Boolean),
   file: Schema.optional(Schema.String),
   content: Schema.optional(Schema.String),
+  // Dessein patch #6: settings loaded below every other source, as a document without a path.
+  defaults: Schema.optional(Info),
 })
 export type Options = typeof Options.Type
 
@@ -380,6 +382,8 @@ export const layer = (options?: Options) =>
           ),
         )
         const below = [
+          // Dessein patch #6: lowest priority, so every document that sets the same keys replaces them.
+          ...(options?.defaults ? [new Document({ type: "document", info: options.defaults })] : []),
           ...managedPolicies,
           ...integrated,
           ...wellknownDocuments.flat(),
