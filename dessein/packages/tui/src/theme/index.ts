@@ -9,6 +9,7 @@ import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import dessein from "./assets/v2/dessein.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -22,10 +23,20 @@ type BothModes = ThemeDocument & {
   readonly light: ModeDefinition
   readonly dark: ModeDefinition
 }
+/** The theme used when the config names none, or names one that fails to load. */
+export const DEFAULT_THEME = "dessein"
+
+let desseinTheme: BothModes | undefined
 let opencodeTheme: BothModes | undefined
 let opencodeClassicTheme: BothModes | undefined
 
-/** The default "opencode" theme. */
+/** The default "dessein" theme: a renamed copy of OpenCode's theme until Dessein's own identity (phase 2). */
+export function getDesseinTheme() {
+  desseinTheme ??= parseThemeDocument(dessein, "dessein") as BothModes
+  return desseinTheme
+}
+
+/** OpenCode's own theme, still offered as "opencode". */
 export function getOpenCodeTheme() {
   opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
   return opencodeTheme
@@ -41,13 +52,14 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   // Priority: defaults < custom files < generated system.
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
+    dessein: getDesseinTheme(),
     opencode: getOpenCodeTheme(),
     "opencode-classic": getOpenCodeClassicTheme(),
     ...customThemes,
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.opencode,
+    system: systemTheme ?? themes.system ?? themes.dessein,
   }
 }
 

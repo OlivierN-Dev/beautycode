@@ -3,7 +3,7 @@ import { CliRenderEvents, RGBA, type TerminalColors } from "@opentui/core"
 import { testRender } from "@opentui/solid"
 import { expect, test } from "bun:test"
 import { resolveThemeDocument } from "@opencode/theme/tui"
-import { ConfigProvider, useConfig, type Info } from "../../src/config"
+import { ConfigProvider, resolve, useConfig, type Info } from "../../src/config"
 import { ThemeProvider, useTheme, useThemes } from "../../src/context/theme"
 import { getOpenCodeTheme, getOpenCodeClassicTheme } from "../../src/theme"
 import { emptyThemeSource, tmpdir } from "../fixture/fixture"
@@ -106,6 +106,37 @@ test("names the new theme opencode and the previous one opencode-classic", async
     })
     expect(theme.background.base.equals(newTheme)).toBeTrue()
     expect(themes.has("opencode-classic")).toBeTrue()
+  } finally {
+    app.renderer.destroy()
+  }
+})
+
+test("the default theme is dessein", async () => {
+  await using temporary = await tmpdir()
+  // No theme in the config: the fixture's createTuiResolvedConfig would pin opencode-classic.
+  const settings: Info = {}
+  let themes!: ReturnType<typeof useThemes>
+  function Probe() {
+    themes = useThemes()
+    return null
+  }
+  const app = await testRender(() => (
+    <TestTuiContexts paths={{ state: temporary.path }}>
+      <ConfigProvider
+        config={resolve(settings, { terminalSuspend: false, environment: {} })}
+        service={{ get: async () => settings, update: async () => settings }}
+      >
+        <ThemeProvider mode="dark" source={emptyThemeSource}>
+          <Probe />
+        </ThemeProvider>
+      </ConfigProvider>
+    </TestTuiContexts>
+  ))
+  try {
+    app.renderer.start()
+    await app.waitFor(() => themes !== undefined)
+    expect(themes.selected).toBe("dessein")
+    expect(themes.has("dessein")).toBeTrue()
   } finally {
     app.renderer.destroy()
   }
