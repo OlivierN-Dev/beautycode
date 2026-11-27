@@ -19,8 +19,13 @@ export const SMALL_CONTEXT = 64_000
 
 const complete = (file: RuleFile): RuleUse => ({ file, large: "complete", small: "condensed" })
 const condensedOnly = (file: RuleFile): RuleUse => ({ file, large: "condensed", small: "condensed" })
-// An excerpt is already short, so a small model receives it too (PROMPTS.md §4 counts it in the condensed size).
-const excerpt = (file: RuleFile, ...ids: string[]): RuleUse => ({ file, large: { ids }, small: { ids } })
+// A small model receives only `Condensed` sections (PROMPTS.md §4): an excerpt becomes its file's condensed section,
+// or is left out (`undefined`) when another rule already covers it.
+const excerpt = (file: RuleFile, ids: readonly string[], small: "condensed" | undefined): RuleUse => ({
+  file,
+  large: { ids },
+  small,
+})
 
 /** Layer 3 per agent, in the order of PROMPTS.md §3. `slop-tells` is for the critic only: builders never see it. */
 export const ruleUses: Readonly<Record<AgentID, readonly RuleUse[]>> = {
@@ -31,8 +36,13 @@ export const ruleUses: Readonly<Record<AgentID, readonly RuleUse[]>> = {
     condensedOnly("security"),
   ],
   // TYPE and COLR complete, the rest condensed; on a small model, only the condensed section.
-  "art-director": [{ file: "craft-floor", large: { ids: ["TYPE", "COLR"] }, small: undefined }, condensedOnly("craft-floor")],
-  "ux-architect": [complete("ux-principles"), excerpt("security", "A06"), excerpt("craft-floor", "SURF-01")],
+  "art-director": [excerpt("craft-floor", ["TYPE", "COLR"], undefined), condensedOnly("craft-floor")],
+  // On a small model: the condensed UX principles and security (the abuse cases); SURF-01 is left out (§4 sizes).
+  "ux-architect": [
+    complete("ux-principles"),
+    excerpt("security", ["A06"], "condensed"),
+    excerpt("craft-floor", ["SURF-01"], undefined),
+  ],
   "ui-builder": [complete("craft-floor"), complete("code-quality"), complete("security")],
   critic: [complete("craft-floor"), complete("slop-tells"), complete("ux-principles")],
   reviewer: [complete("code-quality"), complete("security"), complete("shipping")],

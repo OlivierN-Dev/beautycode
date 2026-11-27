@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+import path from "node:path"
 import { expect, test } from "bun:test"
 import { Bench, Script } from "./index"
 
@@ -92,4 +94,35 @@ test("builders never see the slop tells; the critic never sees AGENTS.md; builde
 
   for (const agent of ["art-director", "ux-architect"]) expect(await systemFor(bench, agent), agent).not.toContain(marker)
   expect(await systemFor(bench, "reviewer")).toContain(marker)
+}, 60_000)
+
+const AGENTS = path.join(import.meta.dir, "../../../agents")
+const TITLES = ["Craft floor", "Slop tells", "UX principles", "Code quality", "Security", "Shipping"]
+
+/** The `Condensed` sections each agent receives on a small model (PROMPTS.md §3, sized in §4). */
+const condensedFor = {
+  dessein: ["UX principles", "Shipping", "Craft floor", "Security"],
+  "art-director": ["Craft floor"],
+  "ux-architect": ["UX principles", "Security"],
+  "ui-builder": ["Craft floor", "Code quality", "Security"],
+  critic: ["Craft floor", "Slop tells", "UX principles"],
+  reviewer: ["Code quality", "Security", "Shipping"],
+} as const
+
+test("on a 32k-token model each agent receives its whole prompt and only Condensed rule sections", async () => {
+  await using bench = await Bench.start({ files: project, scripted: { limit: { context: 32_000 } } })
+
+  for (const [agent, titles] of Object.entries(condensedFor)) {
+    const system = await systemFor(bench, agent)
+    const file = await readFile(path.join(AGENTS, `${agent}.md`), "utf8")
+    expect(system, agent).toContain(file.replace(/^---\n[\s\S]*?\n---\n/, "").trim())
+    for (const title of TITLES) {
+      const listed = (titles as readonly string[]).includes(title)
+      expect(system.includes(`# ${title} (condensed)\n`), `${agent}: ${title}`).toBe(listed)
+      // Neither the complete file nor an excerpt of it.
+      expect(system, agent).not.toContain(`# ${title}\n`)
+      expect(system.split(`# ${title} (`).length - 1, `${agent}: ${title}`).toBe(listed ? 1 : 0)
+    }
+    expect(system, agent).not.toMatch(/^### [A-Z0-9]+-\d+ ·/m)
+  }
 }, 60_000)

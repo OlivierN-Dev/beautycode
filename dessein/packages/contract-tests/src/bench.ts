@@ -16,6 +16,8 @@ export interface StartOptions {
    * activation (such as `AGENTS.md`) must be here: the bench turns the file watcher off, so later writes go unseen.
    */
   readonly files?: Readonly<Record<string, string>>
+  /** Config of the scripted model in the bench provider, such as `{ limit: { context: 32_000 } }`. */
+  readonly scripted?: Readonly<Record<string, unknown>>
 }
 
 export interface Bench {
@@ -70,7 +72,7 @@ export async function start(options: StartOptions = {}): Promise<Bench> {
             name: "Contract bench",
             package: "@opencode/ai/providers/openai-compatible",
             settings: { baseURL, apiKey: "bench" },
-            models: { [modelID]: {}, [titleModelID]: {} },
+            models: { [modelID]: options.scripted ?? {}, [titleModelID]: {} },
           },
         },
         ...options.config,
