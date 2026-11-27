@@ -37,7 +37,7 @@ Toujours du plus stable au plus changeant. Les couches 1 à 3 ne changent pas d'
 4. **Mémoire du projet** : les fichiers de `dessein/` utiles à cet agent, et le `AGENTS.md` du projet pour les agents qui écrivent ou relisent du code.
 5. **Message de délégation** : la tâche précise, les rapports et les captures de cet appel. Pour `critic` et `reviewer`, ce message est assemblé par le plugin (outils `critique` et `code_review`), et les captures y sont des pièces jointes.
 
-**Mécanique dans OpenCode.** Le champ `system` d'un agent remplacerait le prompt de base : on le laisse donc vide. Sur OpenCode v2.4.1, les couches 2 et 3 sont insérées par le hook `session.hook("context")` juste après le prompt de base, avant les instructions d'OpenCode ; elles passeront dans le champ `instructions` de l'agent (v2.4.2) lors de la fusion. La couche 4 est ajoutée par le même hook, qui connaît l'agent. La compatibilité Claude d'OpenCode (`.claude/`, `CLAUDE.md` de l'utilisateur) est désactivée.
+**Mécanique dans OpenCode.** Le champ `system` d'un agent remplacerait le prompt de base : on le laisse donc vide. Sur OpenCode v2.4.1, les couches 2 et 3 sont insérées par le hook `session.hook("context")` juste après le prompt de base, avant les instructions d'OpenCode ; elles passeront dans le champ `instructions` de l'agent (v2.4.2) lors de la fusion. La couche 4 est ajoutée par le même hook, qui connaît l'agent, à la fin, après les instructions d'OpenCode (environnement, date). Le `AGENTS.md` du projet reste là où OpenCode le met, dans ses instructions, qui suivent ses modifications en cours de session ; le hook l'en retire pour les agents qui ne l'ont pas dans le tableau du §3. La compatibilité Claude d'OpenCode (`.claude/`, `CLAUDE.md` de l'utilisateur) est désactivée.
 6. **Message de l'utilisateur**, pour l'agent principal seulement.
 
 Une règle d'or : un agent ne reçoit jamais un fichier qui n'est pas listé pour lui. Les agents qui construisent ne voient jamais `slop-tells.md`.
@@ -70,7 +70,7 @@ Couches 2 et 3, en mots (environ 1,4 token par mot en anglais).
 
 Calculé sur les fichiers actuels. Les sections `Condensed` divisent le contexte fixe par 2 à 9, mais elles perdent les critères chiffrés et les exemples : la version complète reste la référence, la condensée un repli.
 
-Le plugin choisit la version selon le contexte du modèle configuré pour l'agent : complète au-delà de 64 000 tokens, `Condensed` en dessous, et le prompt de l'agent toujours en entier.
+Le plugin choisit la version selon le contexte du modèle configuré pour l'agent : complète au-delà de 64 000 tokens, `Condensed` en dessous, et le prompt de l'agent toujours en entier. En dessous, un agent ne reçoit que des sections `Condensed` : les extraits (`art-director` TYPE et COLR, `ux-architect` A06 et SURF-01) laissent place à la section `Condensed` du fichier (`security` pour `ux-architect`) ou disparaissent quand elle est déjà envoyée ou inutile (`craft-floor` pour les deux). Un modèle absent du catalogue compte comme grand.
 
 ## 5. Tri des règles par tâche
 
