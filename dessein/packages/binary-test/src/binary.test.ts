@@ -27,7 +27,7 @@ describe("dessein binary", () => {
   test("--version shows Dessein's version and the OpenCode base", () => {
     const result = run(["--version"])
     expect(result.code).toBe(0)
-    expect(result.stdout).toBe("0.1.0 (opencode 2.4.1)")
+    expect(result.stdout).toBe("0.1.0 (opencode 2.4.2)")
   })
 
   test("the build produces a dessein executable and no opencode one", () => {
