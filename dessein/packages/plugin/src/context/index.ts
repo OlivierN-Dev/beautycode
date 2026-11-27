@@ -1,32 +1,95 @@
 import type { AgentFile } from "../agents"
 import { rules, type AgentID, type RuleFile } from "../content"
 
-/** How much of a rule file an agent receives. */
-export type RuleUse = { readonly file: RuleFile; readonly part: "complete" | "condensed" }
+/**
+ * What an agent receives of a rule file: the whole file, its `Condensed` section, or an excerpt by rule ID prefix
+ * (`TYPE` or `A06` for a `##` section, `SURF-01` for one rule).
+ */
+export type Part = "complete" | "condensed" | { readonly ids: readonly string[] }
 
-/** Layer 3 per agent, in the order of PROMPTS.md §3. */
+/** One rule file of an agent's layer 3: its part on a large-context model, and on a small one (`undefined`: left out). */
+export interface RuleUse {
+  readonly file: RuleFile
+  readonly large: Part
+  readonly small: Part | undefined
+}
+
+/** A context window under this many tokens gets the `Condensed` sections (PROMPTS.md §4). */
+export const SMALL_CONTEXT = 64_000
+
+const complete = (file: RuleFile): RuleUse => ({ file, large: "complete", small: "condensed" })
+const condensedOnly = (file: RuleFile): RuleUse => ({ file, large: "condensed", small: "condensed" })
+// An excerpt is already short, so a small model receives it too (PROMPTS.md §4 counts it in the condensed size).
+const excerpt = (file: RuleFile, ...ids: string[]): RuleUse => ({ file, large: { ids }, small: { ids } })
+
+/** Layer 3 per agent, in the order of PROMPTS.md §3. `slop-tells` is for the critic only: builders never see it. */
 export const ruleUses: Readonly<Record<AgentID, readonly RuleUse[]>> = {
   dessein: [
-    { file: "ux-principles", part: "complete" },
-    { file: "shipping", part: "complete" },
-    { file: "craft-floor", part: "condensed" },
-    { file: "security", part: "condensed" },
+    complete("ux-principles"),
+    complete("shipping"),
+    condensedOnly("craft-floor"),
+    condensedOnly("security"),
   ],
+  // TYPE and COLR complete, the rest condensed; on a small model, only the condensed section.
+  "art-director": [{ file: "craft-floor", large: { ids: ["TYPE", "COLR"] }, small: undefined }, condensedOnly("craft-floor")],
+  "ux-architect": [complete("ux-principles"), excerpt("security", "A06"), excerpt("craft-floor", "SURF-01")],
+  "ui-builder": [complete("craft-floor"), complete("code-quality"), complete("security")],
+  critic: [complete("craft-floor"), complete("slop-tells"), complete("ux-principles")],
+  reviewer: [complete("code-quality"), complete("security"), complete("shipping")],
+}
+
+const title = (file: RuleFile) => {
+  const found = /^# (.+)$/m.exec(rules[file])?.[1]
+  if (!found) throw new Error(`rules/${file}.md has no title`)
+  return found
+}
+
+/** The text from the heading line at `start` to the first later line matching `stop` (FORMAT.md boundaries). */
+const block = (text: string, start: number, stop: RegExp) => {
+  const rest = text.slice(start)
+  const body = rest.indexOf("\n")
+  const end = body === -1 ? -1 : rest.slice(body).search(stop)
+  return (end === -1 ? rest : rest.slice(0, body + end)).trim()
 }
 
 /** A rule file's `Condensed` section (FORMAT.md), under the file's title so the model knows where it comes from. */
 export function condensed(file: RuleFile): string {
   const text = rules[file]
-  const title = /^# (.+)$/m.exec(text)?.[1]
   const start = text.indexOf("\n## Condensed\n")
-  if (!title || start === -1) throw new Error(`rules/${file}.md has no title or no Condensed section`)
-  const body = text.slice(start + "\n## Condensed\n".length)
-  // The section ends at the next horizontal rule (before the sources) or the next level-2 heading.
-  const end = body.search(/^(?:---|## )/m)
-  return `# ${title} (condensed)\n\n${(end === -1 ? body : body.slice(0, end)).trim()}`
+  if (start === -1) throw new Error(`rules/${file}.md has no Condensed section`)
+  const body = block(text, start + 1, /^(?:---|## )/m).slice("## Condensed".length)
+  return `# ${title(file)} (condensed)\n\n${body.trim()}`
 }
 
-const ruleText = (use: RuleUse) => (use.part === "complete" ? rules[use.file].trim() : condensed(use.file))
+/** The `##` section holding the rules `<prefix>-NN`, or the single rule `<prefix>-NN` itself. */
+function extract(file: RuleFile, id: string): string {
+  const text = rules[file]
+  const rule = text.search(new RegExp(`^### ${id} ·`, "m"))
+  if (/-\d+$/.test(id)) {
+    if (rule === -1) throw new Error(`rules/${file}.md has no rule ${id}`)
+    return block(text, rule, /^(?:---|## |### )/m)
+  }
+  const first = text.search(new RegExp(`^### ${id}-\\d+ ·`, "m"))
+  const heading = first === -1 ? -1 : text.lastIndexOf("\n## ", first)
+  if (heading === -1) throw new Error(`rules/${file}.md has no section ${id}`)
+  return block(text, heading + 1, /^(?:---|## )/m)
+}
 
-/** Layers 2 and 3 of an agent's context: its prompt, then its rule files. */
-export const layers = (agent: AgentFile): readonly string[] => [agent.prompt, ...ruleUses[agent.id].map(ruleText)]
+/** The text of one part of a rule file. */
+export function ruleText(file: RuleFile, part: Part): string {
+  if (part === "complete") return rules[file].trim()
+  if (part === "condensed") return condensed(file)
+  return [`# ${title(file)} (${part.ids.join(", ")})`, ...part.ids.map((id) => extract(file, id))].join("\n\n")
+}
+
+/** Layers 2 and 3 of an agent's context: its whole prompt, then its rule files for the model's context size. */
+export function layers(agent: AgentFile, contextTokens: number): readonly string[] {
+  const small = contextTokens < SMALL_CONTEXT
+  return [
+    agent.prompt,
+    ...ruleUses[agent.id].flatMap((use) => {
+      const part = small ? use.small : use.large
+      return part === undefined ? [] : [ruleText(use.file, part)]
+    }),
+  ]
+}
