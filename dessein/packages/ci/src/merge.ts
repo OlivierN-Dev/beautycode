@@ -1,0 +1,80 @@
+// `bun run merge:upstream <tag>`: merges an OpenCode tag (never a rebase) and keeps Dessein's deletions.
+
+export type MergeResult = {
+  /** "merged": the merge commit exists. "conflicts": the merge is left open for a manual resolution. */
+  status: "merged" | "conflicts"
+  /** Files upstream modified or added in places Dessein removed; they stay removed. */
+  keptDeletions: string[]
+  /** Paths still in conflict, to resolve by hand before committing. */
+  conflicts: string[]
+}
+
+type Git = (args: string[]) => { code: number; out: string; err: string }
+
+function gitIn(root: string): Git {
+  return (args) => {
+    const result = Bun.spawnSync(["git", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" })
+    return { code: result.exitCode, out: result.stdout.toString(), err: result.stderr.toString() }
+  }
+}
+
+function must(git: Git, args: string[]) {
+  const result = git(args)
+  if (result.code !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.err.trim()}`)
+  return result.out
+}
+
+function lines(text: string) {
+  return text.split("\0").filter((line) => line !== "")
+}
+
+/** Unmerged paths with their two-letter status ("DU" = deleted by us, modified by them). */
+function unmerged(git: Git) {
+  const entries = lines(must(git, ["status", "--porcelain=v1", "-z", "--untracked-files=no"]))
+  return entries
+    .map((entry) => ({ code: entry.slice(0, 2), file: entry.slice(3) }))
+    .filter((entry) => ["DD", "AU", "UD", "UA", "DU", "AA", "UU"].includes(entry.code))
+}
+
+function exists(git: Git, commit: string, file: string) {
+  return git(["cat-file", "-e", `${commit}:${file}`]).code === 0
+}
+
+/** True when the file's nearest folder that existed at the merge base is gone from our side. */
+function insideRemovedFolder(git: Git, base: string, file: string) {
+  const parts = file.split("/").slice(0, -1)
+  for (let depth = parts.length; depth > 0; depth--) {
+    const folder = parts.slice(0, depth).join("/")
+    if (exists(git, base, folder)) return !exists(git, "HEAD", folder)
+  }
+  return false
+}
+
+export async function mergeTag(input: { root: string; tag: string }): Promise<MergeResult> {
+  const git = gitIn(input.root)
+  const message = `merge: OpenCode ${input.tag}`
+  const base = must(git, ["merge-base", "HEAD", input.tag]).trim()
+  const merge = git(["merge", "--no-ff", "--no-commit", "--no-edit", "-m", message, input.tag])
+  // A merge that stopped on conflicts still records MERGE_HEAD; without it, git refused to start.
+  if (merge.code !== 0 && git(["rev-parse", "-q", "--verify", "MERGE_HEAD"]).code !== 0)
+    throw new Error(`git merge ${input.tag} did not start: ${(merge.err || merge.out).trim()}`)
+
+  const keptDeletions: string[] = []
+  for (const entry of unmerged(git)) {
+    if (entry.code !== "DU") continue
+    must(git, ["rm", "-q", "--", entry.file])
+    keptDeletions.push(entry.file)
+  }
+  const added = lines(must(git, ["diff", "--cached", "--name-only", "--diff-filter=A", "-z", "HEAD"]))
+  for (const file of added) {
+    if (!insideRemovedFolder(git, base, file)) continue
+    must(git, ["rm", "-q", "-f", "--", file])
+    keptDeletions.push(file)
+  }
+  keptDeletions.sort()
+
+  const conflicts = unmerged(git).map((entry) => entry.file)
+  if (conflicts.length > 0) return { status: "conflicts", keptDeletions, conflicts }
+  must(git, ["commit", "-q", "--no-edit", "-m", message])
+  return { status: "merged", keptDeletions, conflicts }
+}
