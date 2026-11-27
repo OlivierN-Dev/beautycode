@@ -22,7 +22,6 @@ export const tokenTypes = [
 ] as const
 export type TokenType = (typeof tokenTypes)[number]
 
-
 /** A token after validation: its dotted path, its type and its value with every alias resolved. */
 export interface Token {
   readonly path: string
@@ -72,7 +71,8 @@ export function parseTokens(source: string | unknown): ParseResult {
       return { ok: false, errors: [{ path: "", message: `Invalid JSON: ${(error as Error).message}` }] }
     }
   }
-  if (!isObject(document)) return { ok: false, errors: [{ path: "", message: "Expected an object of groups and tokens" }] }
+  if (!isObject(document))
+    return { ok: false, errors: [{ path: "", message: "Expected an object of groups and tokens" }] }
 
   const errors: TokenError[] = []
   const raw = new Map<string, RawToken>()

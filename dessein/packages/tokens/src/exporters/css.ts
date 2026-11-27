@@ -16,7 +16,8 @@ export const propertyName = (path: string) => `--${path.split(".").map(segmentNa
 /** The declarations of one token: `[name, value]` pairs (several for a typography token). */
 export function declarations(token: Token): readonly (readonly [string, string])[] {
   const name = propertyName(token.path)
-  if (token.type === "typography") return typographyFields(token.value).map(([suffix, value]) => [`${name}-${suffix}`, value])
+  if (token.type === "typography")
+    return typographyFields(token.value).map(([suffix, value]) => [`${name}-${suffix}`, value])
   if (token.alias !== undefined) return [[name, `var(${propertyName(token.alias)})`]]
   return [[name, cssValue(token.type, token.value)]]
 }

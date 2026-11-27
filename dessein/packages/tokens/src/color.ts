@@ -28,7 +28,8 @@ export function toRgba(value: Json): Rgba {
 const pair = (value: number) => value.toString(16).padStart(2, "0")
 
 /** `#rrggbb`, or `#rrggbbaa` when the colour is translucent. */
-export const toHex = ({ r, g, b, a }: Rgba) => `#${pair(r)}${pair(g)}${pair(b)}${a < 1 ? pair(Math.round(a * 255)) : ""}`
+export const toHex = ({ r, g, b, a }: Rgba) =>
+  `#${pair(r)}${pair(g)}${pair(b)}${a < 1 ? pair(Math.round(a * 255)) : ""}`
 
 /** A translucent colour painted over an opaque one, rounded to 8-bit channels as a screen shows it. */
 export const composite = (top: Rgba, bottom: Rgba): Rgba => {

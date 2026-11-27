@@ -64,7 +64,9 @@ const duration: Check = (value) =>
 
 const fontFamily: Check = (value) =>
   (typeof value === "string" && value.trim() !== "") ||
-  (Array.isArray(value) && value.length > 0 && value.every((item: Json) => typeof item === "string" && item.trim() !== ""))
+  (Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((item: Json) => typeof item === "string" && item.trim() !== ""))
     ? undefined
     : "Invalid fontFamily: expected a family name or a list of names"
 

@@ -25,7 +25,8 @@ const withUnit = (value: Json) => (isObject(value) ? `${String(value.value)}${St
 const family = (name: string) =>
   GENERIC_FAMILIES.has(name) || /^[A-Za-z][\w-]*$/.test(name) ? name : JSON.stringify(name)
 
-const fontFamily = (value: Json) => (Array.isArray(value) ? value.map((item: Json) => family(String(item))) : [family(String(value))]).join(", ")
+const fontFamily = (value: Json) =>
+  (Array.isArray(value) ? value.map((item: Json) => family(String(item))) : [family(String(value))]).join(", ")
 
 const fontWeight = (value: Json) => String(typeof value === "string" ? fontWeightKeywords[value] : value)
 
@@ -63,7 +64,11 @@ export function cssValue(type: Exclude<TokenType, "typography">, value: Json): s
       return `${withUnit(field(value, "width"))} ${cssValue("strokeStyle", field(value, "style"))} ${color(field(value, "color"))}`
     case "transition": {
       const delay = field(value, "delay")
-      return [withUnit(field(value, "duration")), cubicBezier(field(value, "timingFunction")), ...(delay === null ? [] : [withUnit(delay)])].join(" ")
+      return [
+        withUnit(field(value, "duration")),
+        cubicBezier(field(value, "timingFunction")),
+        ...(delay === null ? [] : [withUnit(delay)]),
+      ].join(" ")
     }
     case "shadow":
       return (Array.isArray(value) ? value : [value]).map(oneShadow).join(", ")
