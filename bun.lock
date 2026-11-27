@@ -35,6 +35,17 @@
         "typescript": "catalog:",
       },
     },
+    "dessein/packages/contract-tests": {
+      "name": "@dessein/contract-tests",
+      "version": "0.0.0",
+      "dependencies": {
+        "@opencode/sdk": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "dessein/packages/guidance": {
       "name": "@dessein/guidance",
       "version": "0.0.0",
@@ -901,6 +912,8 @@
     "@corvu/utils": ["@corvu/utils@0.4.2", "", { "dependencies": { "@floating-ui/dom": "^1.6.11" }, "peerDependencies": { "solid-js": "^1.8" } }, "sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA=="],
 
     "@dessein/audit": ["@dessein/audit@workspace:dessein/packages/audit"],
+
+    "@dessein/contract-tests": ["@dessein/contract-tests@workspace:dessein/packages/contract-tests"],
 
     "@dessein/guidance": ["@dessein/guidance@workspace:dessein/packages/guidance"],
 
