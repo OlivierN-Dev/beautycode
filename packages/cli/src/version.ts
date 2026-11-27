@@ -1,4 +1,5 @@
 import { Option, Schema } from "effect"
+import pkg from "../package.json"
 
 declare const OPENCODE_VERSION: string
 declare const OPENCODE_CHANNEL: string
@@ -26,3 +27,6 @@ export {
   highlights as OPENCODE_HIGHLIGHTS,
 }
 export const OPENCODE_LOCAL = channel === "local"
+
+// Shown by `--version` (patch #3): Dessein's own semver, then the OpenCode release this build is based on.
+export const DESSEIN_VERSION_LABEL = `${pkg.dessein.version} (opencode ${pkg.version})`
