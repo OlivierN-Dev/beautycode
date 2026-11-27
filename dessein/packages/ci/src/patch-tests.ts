@@ -3,13 +3,14 @@
 // A ticket that adds such a test adds it here: package folder -> test files relative to that folder.
 export const patchTests: Record<string, string[]> = {
   // #8: the CLI depends on and launches @dessein/tui only. #4: DESSEIN_X is read as OPENCODE_X.
-  // #6: no update check without an explicit update setting.
+  // #6: no update check without an explicit update setting. #12: the help texts name Dessein.
   "packages/cli": [
     "test/dessein-tui.test.ts",
     "test/import-boundaries.test.ts",
     "test/vite-route.test.tsx",
     "test/dessein-env.test.ts",
     "test/dessein-update-policy.test.ts",
+    "test/mini.test.ts",
   ],
   // #1 (XDG folders) and #2 (dessein.json, .dessein/, system folders).
   "packages/core": ["test/app-home.test.ts", "test/config/discovery.test.ts", "test/config/config.test.ts"],

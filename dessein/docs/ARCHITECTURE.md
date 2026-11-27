@@ -43,7 +43,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | TUI | Copiée dans `dessein/packages/tui` et refaite à notre façon |
 | Agents par défaut | `build`, `plan`, `general` désactivés ; `explore` gardé en sous-agent caché ; nos 7 agents ajoutés par le plugin |
 | Prompt de base par famille de modèle | Gardé (il apprend l'usage des outils) ; première ligne renommée |
-| Thèmes | Thème Dessein (JSON, schéma de `@opencode/theme`), clair et sombre |
+| Thèmes | Thème `dessein` par défaut (JSON, schéma de `@opencode/theme`, clair et sombre ; en phase 1, copie renommée du thème d'OpenCode : `dessein/packages/tui/src/theme/assets/v2/dessein.json`) ; les thèmes d'OpenCode restent proposés |
 | Nom, binaire, config, chemins, variables | `dessein`, `dessein.json(c)`, `~/.config/dessein` et autres dossiers XDG, `.dessein/`, `DESSEIN_*` (traduites en `OPENCODE_*` au démarrage) |
 | Clients web, desktop, VS Code, services cloud | Supprimés du fork |
 | Navigateur d'OpenCode (`plugin-browser`) | Désactivé : il exige l'application de bureau |
@@ -144,7 +144,7 @@ Version figée ; modifications du cœur seulement si un plugin ne peut pas faire
 
 GitHub Actions. À chaque PR : install, typecheck (nos paquets en strict + paquets du cœur patchés), oxlint, `bun test` de nos paquets, tests de contrat, build Linux x64. PR de fusion d'upstream : en plus, la suite de tests d'OpenCode sur les paquets gardés. Hebdomadaire : benchmark (à partir du MVP). `bun run ci` lance les mêmes étapes en local.
 
-`bun run ci` lance `dessein/packages/ci` : un plan ordonné (install `--frozen-lockfile`, typecheck de nos paquets, typecheck des paquets du cœur cités dans `PATCHES.md`, oxlint, build Linux x64, `bun run test:dessein` qui lance le script `test` de chaque paquet de `dessein/packages/` depuis son dossier (dont `tui`, `contract-tests` et `binary-test`), tests de patches listés dans `dessein/packages/ci/src/patch-tests.ts`, puis `check:branding` dès que ce script racine existe), arrêté au premier échec. `.github/workflows/ci.yml` l'appelle sur chaque PR ; `.github/workflows/upstream-merge.yml` lance en plus `bun run test:opencode` sur les PR des branches `upstream-*`. Les deux workflows sont validés avec `actionlint`.
+`bun run ci` lance `dessein/packages/ci` : un plan ordonné (install `--frozen-lockfile`, typecheck de nos paquets, typecheck des paquets du cœur cités dans `PATCHES.md`, oxlint, build Linux x64, `bun run test:dessein` qui lance le script `test` de chaque paquet de `dessein/packages/` depuis son dossier (dont `tui`, `contract-tests` et `binary-test`), tests de patches listés dans `dessein/packages/ci/src/patch-tests.ts`, puis `check:branding`), arrêté au premier échec. `bun run check:branding` (`dessein/packages/ci/src/branding.ts`) lance le binaire construit : `--version`, `--help` et l'aide de chaque sous-commande (trouvées par les sections SUBCOMMANDS), plus un rendu texte de l'accueil (`dessein/packages/tui/script/home-frame.ts`) ; il échoue sur toute ligne qui nomme OpenCode ou dessine son logo, sauf « OpenCode Zen » et la version de base dans `--version`. `.github/workflows/ci.yml` l'appelle sur chaque PR ; `.github/workflows/upstream-merge.yml` lance en plus `bun run test:opencode` sur les PR des branches `upstream-*`. Les deux workflows sont validés avec `actionlint`.
 
 ## Distribution
 
