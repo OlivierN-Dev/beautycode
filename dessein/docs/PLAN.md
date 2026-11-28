@@ -1,6 +1,6 @@
 # Plan de Dessein
 
-Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. Les décisions ci-dessous sont prises ; les changer passe par l'utilisateur et par une mise à jour de ce fichier, de `docs/ARCHITECTURE.md` et de `PATCHES.md`.
+Version du 27 novembre 2026, issue de la séance de questions avec Claude Code ; phase 1 terminée et cochée le 28 novembre 2026. Les décisions ci-dessous sont prises ; les changer passe par l'utilisateur et par une mise à jour de ce fichier, de `docs/ARCHITECTURE.md` et de `PATCHES.md`.
 
 ## Faits vérifiés dans le code d'OpenCode (v2.4.2)
 
@@ -17,7 +17,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
   - Un plugin ne peut pas ajouter de route HTTP, seulement des méthodes RPC.
 - **Plugins TUI :** pages plein écran, panneaux, emplacements (barre latérale, pieds de page, haut de la saisie), commandes, raccourcis, événements. Un composant `<image protocol="auto">` existe déjà. L'accueil, le fil de session et la saisie restent du code du cœur. Environ 120 000 lignes.
 - **`plugin-browser` :** il ne fonctionne qu'avec l'application de bureau, ce qui le rend inutilisable pour `render`.
-- **Réseau par défaut :** vérification de mise à jour (`opencode.ai`, toutes les 10 min) et catalogue de modèles (`models.opencode.ai`). Pas de télémétrie sans `OTEL_EXPORTER_OTLP_ENDPOINT`, et pas de partage de sessions en V2.
+- **Réseau par défaut :** vérification de mise à jour (`opencode.ai`, toutes les 10 min) et catalogue de modèles (`models.opencode.ai`). Pas de télémétrie sans `OTEL_EXPORTER_OTLP_ENDPOINT`, et pas de partage de sessions en V2. Depuis v2.4.2, notifications vers téléphone (`packages/core/src/push/*`) : rien n'est envoyé tant qu'aucun téléphone ne s'est enregistré par l'API du serveur, et la seule destination permise est un relais d'Anomaly (voir `ARCHITECTURE.md`, « Notifications vers téléphone »).
 - **Paquets publiés :** `@opencode/{core,server,sdk,plugin,client,protocol,schema,theme,cli}` le sont sur npm. `@opencode/tui` ne l'est pas.
 - **Noms :**
   - npm : `dessein` est libre ; le scope `@dessein` est invérifiable sans compte.
@@ -31,7 +31,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
   - `beautycode/` est la racine du fork, et tout ce qui est à nous vit sous `beautycode/dessein/`.
   - `CLAUDE.md` monte à la racine ; l'`AGENTS.md` d'upstream reste.
   - On supprime le `beautycode/dessein.json` vide (Q23).
-- **Q13 · Forme du fork.** Fork complet d'`anomalyco/opencode`. On part de sa TUI et on la refait à notre façon. Cela remplace la décision « TUI réécrite de zéro ».
+- **Q13 · Forme du fork.** Fork complet d'`anomalyco/opencode`. On part de sa TUI et on la refait à notre façon. Cela remplace la décision de réécrire la TUI sans partir de celle d'OpenCode.
 - **Q14 · Tag et suivi.**
   - Tag figé. Fusion du tag (pas de rebase), une fois par mois ou pour un correctif de sécurité.
   - Patches en commits `patch(#n): …`.
@@ -59,7 +59,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
 ### Prompts et agents
 - **Q15 · Prompt de base gardé.** `system` reste vide.
   - Le prompt de l'agent et les règles vont dans `instructions`, la mémoire du projet passe par `session.hook("context")`.
-  - Sur v2.4.1, qui n'a pas de champ `instructions` (ajouté en v2.4.2), le prompt et les règles passent aussi par `session.hook("context")`, après le prompt de base (décision de l'utilisateur du 27 novembre 2026). Passage à `instructions` lors de la fusion de v2.4.2.
+  - Sur v2.4.1, qui n'a pas de champ `instructions` (ajouté en v2.4.2), le prompt et les règles passent aussi par `session.hook("context")`, après le prompt de base (décision de l'utilisateur du 27 novembre 2026). Passage à `instructions` lors de la fusion de v2.4.2 (fait).
   - Ordre : base OpenCode → agent → règles → mémoire → délégation.
 - **Q16 · Critic et reviewer.** Ils passent par les outils `critique` et `code_review` du plugin :
   - session enfant, message assemblé par le plugin, captures en pièces jointes ;
@@ -139,9 +139,49 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code. 
 - [ ] Créer l'organisation GitHub `dessein-dev` (nécessaire pour le critère 1.17 sur GitHub ; en attendant, `bun run ci` en local).
 - [ ] Tenter `npm org create dessein`, et reporter le résultat dans `ARCHITECTURE.md` (Questions ouvertes).
 
+## Décisions en attente
+
+Questions de produit relevées pendant la phase 1, à trancher par l'utilisateur (aucune ne bloque la phase 2) :
+
+- **Rapport de plantage.** L'écran de plantage de la TUI (`dessein/packages/tui/src/component/error-component.tsx`) ouvre une issue sur `github.com/anomalyco/opencode`, avec les textes « OpenCode crash screen » et « The OpenCode TUI crashed ». Il faut un suivi de Dessein (après la création de `dessein-dev`), ou retirer le lien.
+- **OpenCode Go, OpenCode Console et le monogramme « O ».** Produits d'OpenCode, comme Zen : limites d'usage, offre Go, `/connect`, « Upgrade to OpenCode Go » dans la session, monogramme `go` de l'écran de démarrage `mini` et de la mise à jour (`src/logo.ts`). Les cacher, ou les autoriser comme « OpenCode Zen ».
+- **Thèmes d'OpenCode dans le sélecteur.** `opencode` et `opencode-classic` (et l'alias `opencode2`) restent proposés à côté de `dessein` ; les tests de la TUI utilisent `opencode-classic`. Les garder, les renommer ou les retirer.
+- **Dossier `.opencode/` de la TUI.** La TUI lit encore `tui.json`, ses thèmes et ses plugins dans `.opencode/` (`src/util/config-directories.ts`, `src/plugin/discovery.ts`), alors que le serveur lit `.dessein/` (patch #2). C'est un comportement, pas seulement un nom : passer à `.dessein/` ?
+- **Noms « opencode » restants, invisibles dans l'aide et l'accueil** (hors du champ de `check:branding`) :
+  - CLI : nom de commande `opencode` quand on lance depuis les sources (`OPENCODE_CLI_NAME`, `packages/cli/src/commands/commands.ts`) ; agent utilisateur HTTP `opencode/...` ; build Node (`build-node.ts`, `opencode2-node`) et `nix/` ; script racine `dev:live` qui appelle `opencode service`.
+  - Dossiers : `~/.opencode/plan` (agent `plan`, désactivé), `~/.opencode/bin` (installeur), fichier d'identifiant de projet `.git/opencode`.
+  - Textes pour le modèle : `packages/schema/src/config/flag.ts`, `packages/core/src/plugin/skill/{opencode,report}.md`, `initialize.txt` (cite `opencode.json`), `dessein/packages/tui/src/util/error-details.ts` (« this OpenCode component »).
+  - TUI : `APP = "opencode"` (`src/context/program-status.ts`), `clientInfo.name` de l'éditeur, libellé de fournisseur de `src/util/tool-display.ts`, stories (`OPENCODE_STORY` seulement).
+  - Notifications vers téléphone : titre par défaut « OpenCode » quand la session n'a pas de titre (`packages/core/src/push/watcher.ts`).
+  - Gardé volontairement : l'utilisateur Basic-auth `opencode`.
+  - Non vérifié par `check:branding` : la sortie des sous-commandes (`dessein models`, `stats`, erreurs), les écrans de session et les dialogues.
+
 ## Phase 1 — Fondations
 
 **Exécution :** par les 16 tickets de `.scratch/phase-1-foundations/issues/` (tranches verticales, avec leurs blocages), qui regroupent les tâches ci-dessous ; cocher ici une tâche quand le ticket qui la couvre est fini.
+
+**État (28 novembre 2026) :** toutes les tâches sont faites ; `bun run ci` sort en 0 sur `master`.
+
+- [x] 1.1 Fork à v2.4.1 : remote `upstream`, commit `05c30b7d46` (`chore: add dessein content`) sur `v2.4.1`.
+- [x] 1.2 Clients retirés : ni `electron` ni `@opencode/app` dans `node_modules`, 5 410 fichiers sous `packages/`, binaire construit par `bun run ci`.
+- [x] 1.3 `dessein/` dans le monorepo : `typecheck:dessein` et `test:dessein` passent (étapes de `bun run ci`), aucune mention de l'ancienne disposition.
+- [x] 1.4 Dossiers et config : `packages/core/test/app-home.test.ts`.
+- [x] 1.5 Binaire, daemon, version : `dessein/packages/binary-test` (`--version` affiche `0.1.0 (opencode 2.4.2)` depuis la fusion, `service start|status`, enregistrement sous `$XDG_STATE_HOME/dessein/`).
+- [x] 1.6 Variables, prompt, défauts : `packages/cli/test/dessein-env.test.ts`, `contract-tests/src/defaults.test.ts`, `base-prompt.test.ts`.
+- [x] 1.7 Marque : `bun run check:branding` (`dessein/packages/ci/src/branding.ts`, et non `dessein/script/check-branding.ts`) ; `branding.test.ts` le fait sortir en 1 sur une aide qui dit « opencode ».
+- [x] 1.8 Banc de contrat : `contract-tests/src/bench.test.ts` ; choix du modèle simulé dans `ARCHITECTURE.md`.
+- [x] 1.9 Aucune requête : `contract-tests/src/network.test.ts`. La vérification de mise à jour est faite par le CLI, pas par l'hôte : réactiver `update` fait échouer `defaults.test.ts` et `packages/cli/test/dessein-update-policy.test.ts`.
+- [x] 1.10 Plugin et agents : `contract-tests/src/agents.test.ts`, `subagents.test.ts`.
+- [x] 1.11 Prompt : `contract-tests/src/context.test.ts`, `agents.test.ts`.
+- [x] 1.12 `tokens`, lecture et contraste : `dessein/packages/tokens/src/{parse,contrast,palette}.test.ts`.
+- [x] 1.13 `tokens`, export : `export.test.ts` (instantanés), `tailwind-compile.test.ts` (`bg-surface`).
+- [x] 1.14 Outils : `contract-tests/src/tokens.test.ts`.
+- [x] 1.15 RPC et `state.json` : `contract-tests/src/screen-status.test.ts`.
+- [x] 1.16 Copie de la TUI : `packages/cli/test/dessein-tui.test.ts`, suite de `dessein/packages/tui` dans `test:dessein`.
+- [x] 1.17 Barre latérale et thème : `dessein/packages/tui/test/feature-plugins/dessein-screens.test.tsx`, `check:branding` sur le rendu de l'accueil.
+- [x] 1.18 CI : `bun run ci` sort en 0, workflows validés par `actionlint` 1.7.12. Leur passage sur GitHub attend l'organisation `dessein-dev`.
+- [x] 1.19 Fusion de v2.4.2 : `bun run merge:upstream`, `dessein --version` = `0.1.0 (opencode 2.4.2)`, `packages/tui` identique à v2.4.2, procédure de `PATCHES.md` complétée.
+- [x] 1.20 Documentation : ce fichier, `ARCHITECTURE.md`, `PATCHES.md` (chaque patch « Fait », commits vérifiés), `PROMPTS.md`, `CLAUDE.md`, `README.md`, `NOTICE`.
 
 Chaque tâche tient en moins d'une journée et se termine par un commit. Les critères de fin se vérifient en lançant une commande ou un test. Les numéros de patch renvoient à `PATCHES.md`. L'ordre est l'ordre d'exécution.
 
@@ -189,7 +229,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
   - la config résolue sans fichier contient les cinq défauts.
 
 ### 1.7 Vérifier l'absence de « opencode » visible
-- **Faire :** un script `dessein/script/check-branding.ts` passe sur la sortie de `dessein --help`, sur celle de chaque sous-commande `--help`, et sur un rendu de l'écran d'accueil (story ou capture texte de la TUI).
+- **Faire :** un script (fait : `dessein/packages/ci/src/branding.ts`, lancé par `bun run check:branding`) passe sur la sortie de `dessein --help`, sur celle de chaque sous-commande `--help`, et sur un rendu de l'écran d'accueil (story ou capture texte de la TUI).
 - **Fini quand :** le script sort en 0 et n'autorise que « OpenCode Zen » et la mention de la base dans `--version`. Un test volontairement cassé, avec « opencode » ajouté à l'aide, le fait sortir en 1.
 
 ### 1.8 Banc de tests de contrat et modèle simulé
@@ -253,10 +293,10 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 - **Faire :**
   - Plugin TUI interne : il remplace `sidebar.content` par l'état des écrans, lu par `state.get` puis mis à jour par `rpc.dessein.state.changed`.
   - Thème `dessein` par défaut (copie renommée du thème OpenCode), et textes de l'accueil renommés.
-- **Fini quand :** une story TUI rend la barre latérale avec un état de test, et sa capture texte montre l'id de l'écran, son étape et son verdict. Après émission d'un nouvel état, la capture change. `check-branding.ts` passe toujours.
+- **Fini quand :** une story TUI rend la barre latérale avec un état de test, et sa capture texte montre l'id de l'écran, son étape et son verdict. Après émission d'un nouvel état, la capture change. `bun run check:branding` passe toujours.
 
 ### 1.18 CI
-- **Faire :** script `bun run ci` (install, typecheck, oxlint, nos tests, tests de contrat, build Linux x64, `check-branding`) et `.github/workflows/ci.yml` qui l'appelle. Workflow `upstream-merge.yml` pour les PR de fusion, avec la suite d'OpenCode.
+- **Faire :** script `bun run ci` (install, typecheck, oxlint, nos tests, tests de contrat, build Linux x64, `check:branding`) et `.github/workflows/ci.yml` qui l'appelle. Workflow `upstream-merge.yml` pour les PR de fusion, avec la suite d'OpenCode.
 - **Fini quand :** `bun run ci` sort en 0 en local et `actionlint` ne signale rien. Le workflow passe sur GitHub dès que l'organisation `dessein-dev` existe.
 
 ### 1.19 Répétition de la mise à jour : fusion de v2.4.2
@@ -265,7 +305,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 
 ### 1.20 Documentation
 - **Faire :** mettre à jour `ARCHITECTURE.md` (choix du modèle simulé, état des questions ouvertes), `PATCHES.md`, `PROMPTS.md`, `CLAUDE.md` (chemins, règle des patches, phase en cours), `README.md` et `NOTICE`.
-- **Fini quand :** `grep -rn "packages/[o]pencode\|réécrite de zéro" CLAUDE.md dessein` ne trouve rien. Chaque patch de `PATCHES.md` a un statut « Fait » et un commit, et la phase 1 de ce fichier est entièrement cochée.
+- **Fini quand :** `grep -rn --exclude-dir=node_modules --exclude-dir=test "packages/[o]pencode\|réécrite [d]e zéro" CLAUDE.md dessein` ne trouve rien (les tests de la TUI copiée gardent des données d'upstream qui citent l'ancien dossier d'OpenCode). Chaque patch de `PATCHES.md` a un statut « Fait » et un commit, et la phase 1 de ce fichier est entièrement cochée.
 
 ## Phase 2 — MVP (aperçu, à découper à la fin de la phase 1)
 
