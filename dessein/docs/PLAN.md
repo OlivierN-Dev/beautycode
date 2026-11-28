@@ -66,6 +66,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code ;
   - JSON validé par schéma avant le score.
 - **Q17 · Événements vers la TUI.** RPC `dessein` : `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get` et `captures.list`. `state.json` reste la persistance. Le patch « événements » est abandonné.
 - **Q18 · Agents.** `dessein` est l'agent par défaut via `agent.transform`. `build`, `plan` et `general` sont désactivés ; `explore` reste en sous-agent caché ; `-opencode.browser`.
+  - Ajout du 28 novembre 2026 : un second agent principal, `dessein-plan`, remplace le `plan` d'OpenCode (Tab bascule entre les deux). En lecture seule : il discute du produit et lit le code, n'écrit que `dessein/BRIEF.md` et `dessein/DECISIONS.md`, sans commandes ni sous-agents. Le `plan` d'OpenCode reste désactivé : il écrit ses plans dans `~/.opencode/plan`, hors de la mémoire du projet.
 - **Q2 · ux-architect** est au MVP.
 - **Q31 · backend** est en v1. Au MVP, le front tourne sur des données locales typées derrière un contrat d'API.
 - **Q4 · `moodboard` et `type_pair`** sont repoussés à plus tard. Les prompts sont corrigés.
@@ -307,6 +308,168 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 - **Faire :** mettre à jour `ARCHITECTURE.md` (choix du modèle simulé, état des questions ouvertes), `PATCHES.md`, `PROMPTS.md`, `CLAUDE.md` (chemins, règle des patches, phase en cours), `README.md` et `NOTICE`.
 - **Fini quand :** `grep -rn --exclude-dir=node_modules --exclude-dir=test "packages/[o]pencode\|réécrite [d]e zéro" CLAUDE.md dessein` ne trouve rien (les tests de la TUI copiée gardent des données d'upstream qui citent l'ancien dossier d'OpenCode). Chaque patch de `PATCHES.md` a un statut « Fait » et un commit, et la phase 1 de ce fichier est entièrement cochée.
 
-## Phase 2 — MVP (aperçu, à découper à la fin de la phase 1)
+## Phase 2 — MVP
 
-Directions (3) et `templates/STATES.md` · identité de la TUI (brief, 3 pistes, choix) · vérification de Playwright sous Bun compilé · `audit` (render, measure, a11y, parcours clavier) · serveur de dev du projet · `lint` (Tailwind v4, JSX, CSS) et hook après écriture · `review` (run_checks, replis, verify_package) · `guidance` (instantané) · outils `critique` et `code_review` · machine à états, `score` (dont la formule de l'axe États dans `score/grid.ts`), budget · tri des règles par tâche · préréglages et premier lancement · `dessein doctor` · vues Direction et Écrans avec images · benchmark de référence · première publication.
+**Découpage** validé le 28 novembre 2026. Ordre des blocs : préalables, contenu, socle de rendu (le risque technique principal, levé tôt), `audit`, `lint`, `review` et `guidance`, orchestration, expérience, identité, puis benchmark et publication. Mêmes règles qu'en phase 1 : une tâche tient en moins d'une journée, se termine par un commit, et ses critères de fin se vérifient par une commande ou un test. Les tickets de `.scratch/phase-2-mvp/` sont créés bloc par bloc, au moment de l'attaquer.
+
+- [ ] 2.1 `bun run ci` vert sous Windows
+- [x] 2.2 Agent `dessein-plan` (Q18)
+- [ ] 2.3 Direction « chaleureux artisanal »
+- [ ] 2.4 Direction « éditorial suisse »
+- [ ] 2.5 Direction « brutaliste contemporain »
+- [ ] 2.6 `templates/STATES.md` et helper Next / Vite
+- [ ] 2.7 Playwright sous Bun compilé
+- [ ] 2.8 Installation du navigateur
+- [ ] 2.9 Serveur de dev du projet
+- [ ] 2.10 `audit` : rendu
+- [ ] 2.11 `audit` : mesures
+- [ ] 2.12 `audit` : accessibilité et parcours clavier
+- [ ] 2.13 Outils `render`, `measure`, `a11y_audit` de bout en bout
+- [ ] 2.14 `lint` : modèle de style
+- [ ] 2.15 `lint` : porte G2 (valeurs littérales)
+- [ ] 2.16 `lint` : interdits et règles du plancher vérifiables
+- [ ] 2.17 Hook après écriture
+- [ ] 2.18 `review` : `run_checks`
+- [ ] 2.19 `review` : scanners et `verify_package`
+- [ ] 2.20 `guidance` et outil `web_guidance`
+- [ ] 2.21 Outils `critique` et `code_review`
+- [ ] 2.22 Machine à états et portes
+- [ ] 2.23 `score` et verdicts
+- [ ] 2.24 Budget
+- [ ] 2.25 Tri des règles par tâche
+- [ ] 2.26 Préréglages et premier lancement
+- [ ] 2.27 `dessein doctor`
+- [ ] 2.28 Vue Direction (porte 1)
+- [ ] 2.29 Vue Écrans avec images (porte 2)
+- [ ] 2.30 Barre latérale : budget
+- [ ] 2.31 Décisions en attente tranchées
+- [ ] 2.32 Identité de la TUI
+- [ ] 2.33 Benchmark de référence
+- [ ] 2.34 Première publication
+
+### 2.1 `bun run ci` vert sous Windows
+- **Faire :** la machine de développement est sous Windows (la cible de publication reste Linux et macOS, Q30). 12 tests de `dessein/packages/tui` y échouent, indépendamment du code de Dessein : liens symboliques refusés (`EPERM`, sans le mode développeur de Windows), délais de 5 s dépassés sur la sortie du shell, barre latérale du contexte. Corriger les tests de notre copie (jonction au lieu d'un lien sous Windows, par exemple) ; ce qui relève du cœur d'OpenCode passe par `PATCHES.md`.
+- **Fini quand :** `bun run ci` sort en 0 sous Windows sans le mode développeur, et toujours sous Linux.
+
+### 2.2 Agent `dessein-plan` (Q18) — fait
+- Second agent principal, en lecture seule : `agents/dessein-plan.md`, permissions d'écriture limitées à `dessein/BRIEF.md` et `dessein/DECISIONS.md` (`writable` dans `dessein/packages/plugin/src/agents/index.ts`). Tests : `contract-tests/src/plan-agent.test.ts`.
+
+### 2.3 à 2.5 Les trois directions (Q35)
+- **Faire :** une direction par tâche, au format de `directions/_template.md` : parti pris, typographie, couleur, mise en page, mouvement, ce qu'elle n'est pas. « Its own cliché » contient au moins 3 marqueurs vérifiables sur une capture.
+- **Fini quand :** le fichier suit le gabarit section par section, l'utilisateur l'a relu et validé, et `embedded-content.test.ts` passe.
+
+### 2.6 `templates/STATES.md` et helper Next / Vite (Q9)
+- **Faire :** le contrat de rendu des états (`?dessein-state=<nom>` en développement seulement, `data-dessein-ready` sur `<html>`, états figés, mouvement réduit) et un helper par stack du MVP (Next.js App Router, React + Vite), copié dans le projet par les agents.
+- **Fini quand :** une page de fixture Next et une page Vite affichent chacune l'état demandé et posent le signal (test du helper), et le fichier est embarqué (`templates` de `content.ts`).
+
+### 2.7 Playwright sous Bun compilé (Q10)
+- **Faire :** vérifier que `playwright-core` lance chromium-headless-shell et capture une page depuis le binaire compilé. Sinon, mettre en place le repli : le service `audit` dans un sous-processus Node.
+- **Fini quand :** un test de `binary-test` produit un PNG non vide depuis le binaire construit, et `ARCHITECTURE.md` (Questions ouvertes) note le résultat.
+
+### 2.8 Installation du navigateur
+- **Faire :** chromium-headless-shell à la version figée par `playwright-core`, téléchargé au premier rendu ou par `dessein browser install`, après confirmation ; Chrome système proposé en alternative ; sans navigateur, mode « No browser ».
+- **Fini quand :** des tests couvrent le refus (aucun téléchargement, mode « No browser »), Chrome système et une installation simulée. `network.test.ts` reste vert : aucune requête sans confirmation.
+
+### 2.9 Serveur de dev du projet (Q8)
+- **Faire :** config `dev` de `dessein.json` (`command`, `url`, `readyPath`), sinon déduite (script `dev`, framework, port libre) puis écrite ; démarrage au premier rendu en passant par les permissions ; arrêt avec la session ; journal `dessein/reports/dev-server.log`.
+- **Fini quand :** un test de contrat démarre le serveur d'une fixture Vite, attend `readyPath`, puis l'arrête à la fermeture de la session ; un refus de permission donne un écran UNVERIFIED.
+
+### 2.10 `audit` : rendu
+- **Faire :** route, états, largeurs → un PNG par capture (état par défaut à 375, 768 et 1440, les autres à 375). Attente de `data-dessein-ready` et des polices, délai maximal (sinon capture `timeout`), `prefers-reduced-motion` émulé sauf pour `MOTN-05`.
+- **Fini quand :** des tests du service sur une page de fixture vérifient les dimensions, l'attente du signal et le cas `timeout`.
+
+### 2.11 `audit` : mesures
+- **Faire :** route → polices et tailles calculées, couleurs et paires de contraste, espacements, tailles des cibles, valeurs littérales, en-têtes de réponse et cookies.
+- **Fini quand :** chaque mesure a une fixture qui la déclenche et une qui ne la déclenche pas.
+
+### 2.12 `audit` : accessibilité et parcours clavier
+- **Faire :** violations axe-core (nouvelle dépendance, vérifiée sur le registre) et parcours clavier : ordre du focus, focus visible, pièges.
+- **Fini quand :** des fixtures déclenchent une violation critique, un piège du focus et un focus invisible, et une page propre n'en donne aucun.
+
+### 2.13 Outils `render`, `measure`, `a11y_audit` de bout en bout
+- **Faire :** outils du plugin sur le service `audit` : captures dans `dessein/captures/`, rapports dans `dessein/reports/`, RPC `captures.list` réel ; replis de `agents/dessein.md` (« Tools and fallbacks ») quand un outil manque, et l'écran passe en `degraded`.
+- **Fini quand :** un test de contrat fait appeler `render` au modèle simulé, retrouve les PNG et voit `captures.list` les annoncer.
+
+### 2.14 `lint` : modèle de style (Q6)
+- **Faire :** `oxc-parser` (JS/TS/JSX), `postcss` (CSS) et le compilateur de Tailwind v4 traduisent un projet en modèle « déclarations de style + éléments ».
+- **Fini quand :** des tests d'instantanés couvrent un composant JSX avec des classes Tailwind, un fichier CSS et des valeurs arbitraires (`p-[13px]`).
+
+### 2.15 `lint` : porte G2 (valeurs littérales)
+- **Faire :** une règle pure : toute valeur littérale hors liste blanche (`lint/whitelist.ts`) et hors fichiers générés est une violation.
+- **Fini quand :** fixtures qui doivent déclencher et qui ne doivent pas déclencher (valeurs de la liste blanche, `tokens.css` généré).
+
+### 2.16 `lint` : interdits et règles du plancher vérifiables
+- **Faire :** une règle par identifiant (`slop T05`, `craft COMP-04`) pour les marqueurs ⛔ de `slop-tells.md` et les règles du plancher vérifiables dans le code.
+- **Fini quand :** chaque règle a ses deux fixtures, et son identifiant existe dans `rules/`.
+
+### 2.17 Hook après écriture
+- **Faire :** après chaque écriture d'un fichier du front, lint de design et scan de secrets ; violations renvoyées dans le même tour.
+- **Fini quand :** un test de contrat fait écrire au modèle simulé une valeur littérale, puis un secret, et voit chaque violation dans le résultat de l'outil.
+
+### 2.18 `review` : `run_checks` (Q7)
+- **Faire :** format, lint, types, tests et build du projet (`pass`, `fail`, `not_run` ; `not_run` vaut `fail`) et comptage des `TODO(content)`.
+- **Fini quand :** des fixtures de projets couvrent un contrôle qui passe, un qui échoue et un script absent.
+
+### 2.19 `review` : scanners et `verify_package`
+- **Faire :** secrets (gitleaks, sinon nos expressions régulières), dépendances (osv-scanner, sinon l'API OSV sur le lockfile, après confirmation), analyse statique (Semgrep, sinon nos règles AST). Un repli utilisé est ajouté à `degraded` ; aucun binaire téléchargé. `verify_package` : existence, dépôt, propriétaire, téléchargements, âge.
+- **Fini quand :** chaque repli a son test, et `verify_package` refuse un paquet inexistant sans rien installer.
+
+### 2.20 `guidance` et outil `web_guidance` (Q34)
+- **Faire :** instantané de Modern Web Guidance intégré au binaire (version et licence dans `NOTICE`) ; outil `web_guidance` pour `dessein` et `ui-builder`.
+- **Fini quand :** l'outil répond sans réseau (`network.test.ts`), et le build régénère l'instantané.
+
+### 2.21 Outils `critique` et `code_review`
+- **Faire :** couche 5 de `critic` et `reviewer` (`PROMPTS.md`) : une session indépendante, captures et rapports en pièces jointes, réponse JSON validée par un schéma. Repli SELF-PASS quand les sous-agents manquent.
+- **Fini quand :** un test de contrat vérifie que la session du critic ne reçoit ni le code ni l'historique de la session principale, et qu'un JSON invalide est refusé.
+
+### 2.22 Machine à états et portes
+- **Faire :** transitions valides de `screen_status` (spec → build → render → review → done, 2 tours au plus), portes 1 (direction) et 2 (pilote) attendues avant la suite.
+- **Fini quand :** les transitions invalides sont refusées (tests unitaires), et un test de contrat bloque le build tant que la porte 1 n'est pas approuvée.
+
+### 2.23 `score` et verdicts (Q11)
+- **Faire :** portes G1 à G4 depuis les rapports (rapport manquant : UNVERIFIED), grille de `score/grid.ts` avec la formule de l'axe États, verdicts et veto « fait par IA ? ».
+- **Fini quand :** des tests unitaires couvrent chaque verdict, dont un rapport manquant et le veto.
+
+### 2.24 Budget
+- **Faire :** `budget.maxCost` de `dessein.json` : avertissement à 80 %, arrêt et question à la limite ; les modèles gratuits ne coûtent rien.
+- **Fini quand :** un test de contrat avec un coût simulé voit l'avertissement, puis l'arrêt.
+
+### 2.25 Tri des règles par tâche (`PROMPTS.md` §5)
+- **Faire :** les sections triées par préfixe d'identifiant selon ce que la tâche touche, après les sections fixes, pour garder le préfixe en cache.
+- **Fini quand :** les tests de `context.test.ts` vérifient le socle seul, puis le socle plus `craft FORM` pour un écran avec formulaire.
+
+### 2.26 Préréglages et premier lancement (Q19, Q20)
+- **Faire :** préréglages Gratuit, Équilibré et Maximum comme règles de sélection sur le catalogue, résolues puis figées dans `dessein.json` ; refus au démarrage d'un modèle sans outils (sauf pour le critic) ; critic sans vision : UNVERIFIED.
+- **Fini quand :** des tests de résolution sur un catalogue figé, et un test de contrat du premier lancement qui écrit `dessein.json`.
+
+### 2.27 `dessein doctor`
+- **Faire :** une commande qui dit ce qui manque : fournisseur, navigateur, serveur de dev, scanners, capacités des modèles par agent.
+- **Fini quand :** des tests de `binary-test` sur une config vide et une config complète ; `check:branding` couvre la commande.
+
+### 2.28 Vue Direction (porte 1, Q28)
+- **Faire :** une vue de la TUI qui présente la direction (phrase, 3 décisions, palette, typographie) et l'approbation de la porte 1.
+- **Fini quand :** un test de rendu de la vue, et l'approbation écrit `gates.direction` par `screen_status`.
+
+### 2.29 Vue Écrans avec images (porte 2, Q28)
+- **Faire :** les captures affichées dans le terminal (`<image protocol="auto">` d'OpenTUI : kitty, sixel, iTerm2, à vérifier), avec repli par chemin et ouverture externe ; approbation de la porte 2.
+- **Fini quand :** un test de rendu par protocole et par repli ; `ARCHITECTURE.md` note les protocoles vérifiés.
+
+### 2.30 Barre latérale : budget
+- **Faire :** le coût de la session et le plafond dans la barre latérale du pipeline.
+- **Fini quand :** un test de rendu de la barre latérale avec et sans plafond.
+
+### 2.31 Décisions en attente tranchées
+- **Faire :** l'utilisateur tranche les points de « Décisions en attente » (rapport de plantage, OpenCode Go et Console, thèmes d'OpenCode, noms « opencode » restants) ; appliquer chaque décision.
+- **Fini quand :** la liste est vide, et `check:branding` couvre ce qui a été décidé.
+
+### 2.32 Identité de la TUI (Q28)
+- **Faire :** notre méthode appliquée à Dessein : brief, 3 pistes, choix de l'utilisateur, puis thème JSON clair et sombre, logo en caractères et voix.
+- **Fini quand :** l'utilisateur a choisi une piste, le thème `dessein` passe `palette_check` dans les deux modes, et les tests du thème et de l'accueil passent.
+
+### 2.33 Benchmark de référence (Q36)
+- **Faire :** `evals/` : 5 briefs × 2 modèles × 2 systèmes (Dessein, OpenCode avec `build`), contrôles automatiques, coût par écran, notation à l'aveugle par l'utilisateur.
+- **Fini quand :** le résultat de référence est enregistré et sert de plancher au CI hebdomadaire.
+
+### 2.34 Première publication (Q30)
+- **Faire :** GitHub Release, npm `dessein` et le tap Homebrew ; Linux x64/arm64, macOS arm64/x64 ; canal de mise à jour de Dessein (fin du patch #14).
+- **Fini quand :** `dessein upgrade` met à jour depuis la release, et une installation propre par npm et par Homebrew démarre. Demande l'organisation `dessein-dev` et le nom npm (« Actions de l'utilisateur »).
