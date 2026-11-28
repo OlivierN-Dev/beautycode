@@ -132,6 +132,7 @@ Version du 27 novembre 2026, issue de la séance de questions avec Claude Code ;
   - Hebdomadaire : le benchmark.
   - `bun run ci` reproduit les mêmes étapes en local.
 - **Q30 · Publication.** Rien en phase 1. À la fin du MVP : GitHub Release, npm `dessein` et le tap Homebrew. Linux x64/arm64 et macOS arm64/x64 ; Windows plus tard.
+- **Mises à jour avant la première version** (décidé le 28 novembre 2026). `dessein upgrade` / `update` est coupé jusqu'à la première version publiée : il refuse avec un message clair (pas encore de canal de mise à jour pour Dessein), sort en erreur et ne fait aucune requête ; le canal d'OpenCode installerait OpenCode (patch #14). Le canal de Dessein arrive avec Q30.
 - **Q22 · Noms.** Organisation GitHub `dessein-dev`, npm `dessein`, `@dessein/*` si le scope est obtenu, tap `dessein-dev/tap`.
 
 ## Actions de l'utilisateur
