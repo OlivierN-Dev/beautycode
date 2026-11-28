@@ -57,8 +57,9 @@ function untouchedSince(git: Git, previous: string, file: string) {
   return git(["diff", "--quiet", previous, "HEAD", "--", file]).code === 0
 }
 
+// A working tree checked out with `core.autocrlf` has CRLF lines: hunks are read with either ending, which is kept.
 const versionLine = /^\s*"version": "[^"]*",?$/
-const conflictHunk = /^<<<<<<< [^\n]*\n([^\n]*)\n=======\n([^\n]*)\n>>>>>>> [^\n]*\n/gm
+const conflictHunk = /^<<<<<<< [^\r\n]*\r?\n([^\r\n]*)\r?\n=======\r?\n([^\r\n]*)\r?\n>>>>>>> [^\r\n]*(\r?\n)/gm
 
 /**
  * Resolves a package.json whose only conflicts are its "version" line (upstream bumps it on every release)
@@ -67,9 +68,9 @@ const conflictHunk = /^<<<<<<< [^\n]*\n([^\n]*)\n=======\n([^\n]*)\n>>>>>>> [^\n
 function takeUpstreamVersion(file: string) {
   const text = readFileSync(file, "utf8")
   let other = false
-  const resolved = text.replace(conflictHunk, (_hunk, ours: string, theirs: string) => {
+  const resolved = text.replace(conflictHunk, (_hunk, ours: string, theirs: string, eol: string) => {
     if (!versionLine.test(ours) || !versionLine.test(theirs)) other = true
-    return `${theirs}\n`
+    return `${theirs}${eol}`
   })
   if (other || resolved.includes("<<<<<<< ")) return false
   writeFileSync(file, resolved)

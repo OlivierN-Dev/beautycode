@@ -22,10 +22,12 @@ function write(root: string, file: string, text: string) {
   writeFileSync(path.join(root, file), text)
 }
 
-function repository(base: Record<string, string>) {
+/** `autocrlf` is set in the repository, so a test never depends on the machine's Git config. */
+function repository(base: Record<string, string>, autocrlf = false) {
   const root = mkdtempSync(path.join(os.tmpdir(), "dessein-merge-"))
   roots.push(root)
   git(root, "init", "-q", "-b", "main")
+  git(root, "config", "core.autocrlf", String(autocrlf))
   git(root, "config", "user.email", "test@example.invalid")
   git(root, "config", "user.name", "Test")
   git(root, "config", "commit.gpgsign", "false")
@@ -148,10 +150,13 @@ describe("merge of an upstream tag", () => {
     expect(readFileSync(path.join(repo.root, "packages/core/index.ts"), "utf8")).toBe("core, ours\n")
   })
 
-  test("takes upstream's version number in a package.json Dessein changed elsewhere", async () => {
-    const manifest = (version: string, bin: string) =>
+  // With `core.autocrlf`, as on a Windows checkout, the conflicted file has CRLF lines and keeps them.
+  test.each([false, true])("takes upstream's version number in a package.json Dessein changed elsewhere (autocrlf %p)", async (autocrlf) => {
+    const lines = (version: string, bin: string) =>
       `{\n  "name": "cli",\n  "version": "${version}",\n  "type": "module",\n  "license": "MIT",\n  "bin": "${bin}"\n}\n`
-    const repo = repository({ "packages/cli/package.json": manifest("0.0.0", "opencode") })
+    const manifest = (version: string, bin: string) =>
+      autocrlf ? lines(version, bin).replaceAll("\n", "\r\n") : lines(version, bin)
+    const repo = repository({ "packages/cli/package.json": lines("0.0.0", "opencode") }, autocrlf)
     repo.upstream("v1", (root) => write(root, "packages/cli/package.json", manifest("1.0.0", "opencode")))
     repo.upstream("v2", (root) => write(root, "packages/cli/package.json", manifest("2.0.0", "opencode")))
     repo.forkFrom("v1")
