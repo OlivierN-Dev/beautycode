@@ -5,6 +5,9 @@ import os from "node:os"
 import path from "node:path"
 import { Updater } from "../src/services/updater"
 
+// Each `cli` call runs the CLI from its sources: about 5 s on a first, uncached run under Windows.
+const CLI_TIMEOUT = 30_000
+
 // Dessein patch #14: no update channel exists before Dessein's first release.
 describe("dessein upgrade before the first release", () => {
   for (const name of ["upgrade", "update"]) {
@@ -14,7 +17,7 @@ describe("dessein upgrade before the first release", () => {
       expect(result.output).toContain("Dessein has no update channel yet")
       expect(result.output).not.toContain("NETWORK ")
       expect(result.output).not.toContain("Using method")
-    })
+    }, CLI_TIMEOUT)
   }
 
   test("an explicit version and method are refused too", async () => {
@@ -22,14 +25,14 @@ describe("dessein upgrade before the first release", () => {
     expect(result.exitCode).not.toBe(0)
     expect(result.output).toContain("Dessein has no update channel yet")
     expect(result.output).not.toContain("NETWORK ")
-  })
+  }, CLI_TIMEOUT)
 
   test("the help says upgrades are not available yet", async () => {
     const result = await cli(["upgrade", "--help"])
     expect(result.exitCode).toBe(0)
     expect(result.output).toContain("Not available until Dessein's first release")
     expect(result.output).not.toMatch(/opencode/i)
-  })
+  }, CLI_TIMEOUT)
 })
 
 describe("the updater before the first release", () => {

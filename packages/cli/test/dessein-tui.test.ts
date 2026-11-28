@@ -16,7 +16,8 @@ describe("Dessein TUI", () => {
     const glob = new Bun.Glob("{src,test,dev}/**/*.{ts,tsx,js}")
     const imports: string[] = []
     for await (const file of glob.scan({ cwd: path.join(root, "packages/cli") })) {
-      if (file === "test/dessein-tui.test.ts") continue
+      // The scan gives `test\dessein-tui.test.ts` on Windows.
+      if (file.replaceAll("\\", "/") === "test/dessein-tui.test.ts") continue
       const source = await Bun.file(path.join(root, "packages/cli", file)).text()
       if (/["']@opencode\/tui(?:\/[^"']*)?["']|\.\.\/\.\.\/tui\b/.test(source)) imports.push(file)
     }

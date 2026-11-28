@@ -27,6 +27,7 @@ test("variables without the DESSEIN_ prefix are left alone", () => {
 
 test("the CLI entry point translates before any other import", async () => {
   const source = await Bun.file(new URL("../src/index.ts", import.meta.url)).text()
-  const imports = source.split("\n").filter((line) => line.startsWith("import "))
+  // A Windows checkout may have CRLF lines.
+  const imports = source.split(/\r?\n/).filter((line) => line.startsWith("import "))
   expect(imports[0]).toBe('import "./dessein-env"')
 })
