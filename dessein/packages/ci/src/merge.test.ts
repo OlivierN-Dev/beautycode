@@ -124,6 +124,16 @@ describe("merge of an upstream tag", () => {
     expect(existsSync(path.join(repo.root, ".git/MERGE_HEAD"))).toBe(false)
   })
 
+  test("refuses to run again while a merge is still open", async () => {
+    const repo = repository({ "packages/core/global.ts": "app = opencode\n" })
+    repo.upstream("v2", (root) => write(root, "packages/core/global.ts", "app = opencode2\n"))
+    repo.ours((root) => write(root, "packages/core/global.ts", "app = dessein\n"))
+    expect((await mergeTag({ root: repo.root, tag: "v2" })).status).toBe("conflicts")
+
+    await expect(mergeTag({ root: repo.root, tag: "v2" })).rejects.toThrow(/did not start/)
+    expect(readFileSync(path.join(repo.root, "packages/core/global.ts"), "utf8")).toContain("<<<<<<<")
+  })
+
   test("takes upstream's version of a file Dessein left as it was at the previous tag", async () => {
     const repo = repository({ "CHANGELOG.md": "# Changes\n", "packages/core/index.ts": "core\n" })
     repo.upstream("v1", (root) => write(root, "CHANGELOG.md", "# Changes\n\n## v1\n"))

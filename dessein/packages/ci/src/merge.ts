@@ -85,9 +85,11 @@ export async function mergeTag(input: {
   const git = gitIn(input.root)
   const message = `merge: OpenCode ${input.tag}`
   const base = must(git, ["merge-base", "HEAD", input.tag]).trim()
+  const open = () => git(["rev-parse", "-q", "--verify", "MERGE_HEAD"]).code === 0
+  if (open()) throw new Error(`git merge ${input.tag} did not start: a merge is already open (resolve or abort it)`)
   const merge = git(["merge", "--no-ff", "--no-commit", "--no-edit", "-m", message, input.tag])
   // A merge that stopped on conflicts still records MERGE_HEAD; without it, git refused to start.
-  if (merge.code !== 0 && git(["rev-parse", "-q", "--verify", "MERGE_HEAD"]).code !== 0)
+  if (merge.code !== 0 && !open())
     throw new Error(`git merge ${input.tag} did not start: ${(merge.err || merge.out).trim()}`)
 
   const keptDeletions: string[] = []
