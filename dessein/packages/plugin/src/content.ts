@@ -1,3 +1,4 @@
+/// <reference path="./markdown.d.ts" />
 // Product content, embedded at build time: Bun inlines each text import into the bundle and the compiled binary,
 // so nothing is read from the installation directory at runtime (PROMPTS.md, "rules embedded in my installed version").
 import artDirector from "../../../agents/art-director.md" with { type: "text" }
