@@ -14,7 +14,7 @@ Read before any work: `dessein/docs/PLAN.md` (decisions and current tasks), `des
 
 | Path | Content | State |
 | --- | --- | --- |
-| `dessein/agents/` | The 7 agent prompts (product content, not instructions for you) | Written; 6 registered by the plugin, `backend` waits for v1 |
+| `dessein/agents/` | The 8 agent prompts (product content, not instructions for you) | Written; 7 registered by the plugin (`dessein` and `dessein-plan` primary), `backend` waits for v1 |
 | `dessein/rules/` | 6 rule files, 228 rules + 47 tells, format in `dessein/rules/FORMAT.md` | Written |
 | `dessein/directions/` | Starting art directions; `_template.md` is the format | 3 directions to write (phase 2) |
 | `dessein/templates/` | Documents copied into user projects + JSON schemas | Written; `STATES.md` to write (phase 2) |
@@ -48,7 +48,7 @@ We hold our own code to the rules we ship:
 
 ## Current phase
 
-Roadmap phase 1, **Foundations**, is complete (tasks 1.1 to 1.20 in `dessein/docs/PLAN.md`). Next: phase 2, **MVP**, to be split into tasks in `dessein/docs/PLAN.md` with the user; the pending product decisions are listed there under « Décisions en attente ».
+Roadmap phase 1, **Foundations**, is complete (tasks 1.1 to 1.20 in `dessein/docs/PLAN.md`). Phase 2, **MVP**, is split into tasks 2.1 to 2.34 in `dessein/docs/PLAN.md` (split agreed on 28 November 2026); the pending product decisions are listed there under « Décisions en attente » (task 2.31).
 
 ## Agent skills
 

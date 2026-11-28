@@ -8,7 +8,7 @@ Un agent de code open source en terminal, fork d'OpenCode, qui construit des pro
 
 | Dossier | Contenu |
 | --- | --- |
-| `agents/` | Les 7 prompts : `dessein` (principal) et 6 sous-agents |
+| `agents/` | Les 8 prompts : `dessein` et `dessein-plan` (principaux, Tab bascule de l'un à l'autre) et 6 sous-agents |
 | `rules/` | Les 6 fichiers de règles (228 règles + 47 marqueurs) et leur format |
 | `directions/` | Les directions artistiques de départ |
 | `templates/` | Les modèles des documents copiés dans chaque projet, et les schémas JSON |

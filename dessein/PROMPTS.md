@@ -7,6 +7,7 @@ Ce fichier dit quels fichiers existent, ce que chaque agent reçoit, et dans que
 | Fichier | Rôle | État |
 | --- | --- | --- |
 | `agents/dessein.md` | Agent principal : directeur artistique qui code, orchestre le pipeline, portes, score, verdicts | Écrit |
+| `agents/dessein-plan.md` | Second agent principal (Tab), en lecture seule : discute du produit et lit le code avant la construction ; n'écrit que `dessein/BRIEF.md` et `dessein/DECISIONS.md`, sans commandes ni sous-agents | Écrit |
 | `agents/art-director.md` | Direction visuelle : 3 pistes, `DESIGN.md` et `tokens.json` | Écrit |
 | `agents/ux-architect.md` | Parcours, écrans, états, cas d'abus : `SCREENS.md` | Écrit |
 | `agents/ui-builder.md` | Code du front à partir des tokens | Écrit |
@@ -38,7 +39,7 @@ Toujours du plus stable au plus changeant. Les couches 1 à 3 ne changent pas d'
 5. **Message de délégation** : la tâche précise, les rapports et les captures de cet appel. Pour `critic` et `reviewer`, ce message est assemblé par le plugin (outils `critique` et `code_review`), et les captures y sont des pièces jointes.
 
 **Mécanique dans OpenCode.** Le champ `system` d'un agent remplacerait le prompt de base : on le laisse donc vide. Les couches 2 et 3 sont le champ `instructions` de l'agent (OpenCode v2.4.2) : OpenCode les envoie à la fin de ses propres instructions (projet, date, environnement), ce qui garde en cache le préfixe commun quand la session change d'agent. Le champ porte la version pour petit contexte ; le hook `session.hook("context")` la remplace par la version complète sur un modèle d'au moins 64k tokens (OpenCode compte les instructions avant le hook, et la version complète ferait compacter un petit modèle). La couche 4 est ajoutée par le même hook, qui connaît l'agent, à la fin, après les instructions d'OpenCode (environnement, date). Le `AGENTS.md` du projet reste là où OpenCode le met, dans ses instructions, qui suivent ses modifications en cours de session ; le hook l'en retire pour les agents qui ne l'ont pas dans le tableau du §3. La compatibilité Claude d'OpenCode (`.claude/`, `CLAUDE.md` de l'utilisateur) est désactivée.
-6. **Message de l'utilisateur**, pour l'agent principal seulement.
+6. **Message de l'utilisateur**, pour les agents principaux (`dessein`, `dessein-plan`) seulement.
 
 Une règle d'or : un agent ne reçoit jamais un fichier qui n'est pas listé pour lui. Les agents qui construisent ne voient jamais `slop-tells.md`.
 
@@ -49,6 +50,7 @@ Une règle d'or : un agent ne reçoit jamais un fichier qui n'est pas listé pou
 | Agent | 3 · Règles | 4 · Mémoire du projet | 5 · Délégation |
 | --- | --- | --- | --- |
 | `dessein` | `ux-principles` (complet), `shipping` (complet), sections `Condensed` de `craft-floor` et `security` | Tous les fichiers de `dessein/`, y compris `state.json` ; `AGENTS.md` | — (il reçoit le message de l'utilisateur) |
+| `dessein-plan` | `ux-principles` (complet), sections `Condensed` de `shipping`, `craft-floor` et `security` | Tous les fichiers de `dessein/`, y compris `state.json` ; `AGENTS.md` | — (il reçoit le message de l'utilisateur) |
 | `art-director` | `craft-floor` sections TYPE et COLR (complètes), le reste en `Condensed` | `BRIEF.md`, `DECISIONS.md` ; l'inventaire si produit existant | Les fichiers `directions/*.md` pertinents, les références du moodboard, les échecs de contraste à corriger |
 | `ux-architect` | `ux-principles` (complet), `security` section A06, `craft-floor` SURF-01 | `BRIEF.md`, `DESIGN.md`, `DECISIONS.md` | Les écarts du contrôle `spec` à corriger, avec les identifiants des règles |
 | `ui-builder` | `craft-floor`, `code-quality`, `security` (complets) | `DESIGN.md`, `tokens.css` ou le thème exporté, l'entrée de l'écran dans `SCREENS.md`, `DECISIONS.md`, `AGENTS.md` | L'écran à construire, ou la liste des problèmes à corriger avec leurs identifiants |
@@ -63,6 +65,7 @@ Couches 2 et 3, en mots (environ 1,4 token par mot en anglais).
 | Agent | Version complète | Avec les sections `Condensed` |
 | --- | --- | --- |
 | `dessein` | 8 550 mots | 4 080 |
+| `dessein-plan` | 4 050 | 1 490 |
 | `art-director` | 2 270 | 1 080 |
 | `ux-architect` | 3 350 | 930 |
 | `ui-builder` | 11 310 | 1 450 |

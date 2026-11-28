@@ -4,6 +4,7 @@
 import artDirector from "../../../agents/art-director.md" with { type: "text" }
 import critic from "../../../agents/critic.md" with { type: "text" }
 import dessein from "../../../agents/dessein.md" with { type: "text" }
+import desseinPlan from "../../../agents/dessein-plan.md" with { type: "text" }
 import reviewer from "../../../agents/reviewer.md" with { type: "text" }
 import uiBuilder from "../../../agents/ui-builder.md" with { type: "text" }
 import uxArchitect from "../../../agents/ux-architect.md" with { type: "text" }
@@ -30,6 +31,7 @@ const lf = (text: string): string => text.replaceAll("\r\n", "\n")
 /** Agent files of `dessein/agents/`, by agent id. `backend.md` is not embedded: the back end waits for v1 (Q31). */
 export const agents = {
   dessein: lf(dessein),
+  "dessein-plan": lf(desseinPlan),
   "art-director": lf(artDirector),
   "ux-architect": lf(uxArchitect),
   "ui-builder": lf(uiBuilder),

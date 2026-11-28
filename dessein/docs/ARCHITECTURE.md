@@ -43,7 +43,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Sessions (SQLite) | Gardées |
 | Système de plugins V2 | Gardé : notre point d'entrée |
 | TUI | Copiée dans `dessein/packages/tui` et refaite à notre façon ; le CLI ne dépend plus que de la copie (patch #8) |
-| Agents par défaut | `build`, `plan`, `general` désactivés ; `explore` gardé en sous-agent caché ; nos 6 agents ajoutés par le plugin (`dessein` par défaut, `art-director`, `ux-architect`, `ui-builder`, `critic`, `reviewer`) ; `backend` attend la v1 |
+| Agents par défaut | `build`, `plan`, `general` désactivés ; `explore` gardé en sous-agent caché ; nos 7 agents ajoutés par le plugin (`dessein` par défaut et `dessein-plan`, principaux ; `art-director`, `ux-architect`, `ui-builder`, `critic`, `reviewer`) ; `backend` attend la v1 |
 | Prompt de base par famille de modèle | Gardé (il apprend l'usage des outils) ; première ligne renommée |
 | Thèmes | Thème `dessein` par défaut (JSON, schéma de `@opencode/theme`, clair et sombre ; en phase 1, copie renommée du thème d'OpenCode : `dessein/packages/tui/src/theme/assets/v2/dessein.json`) ; les thèmes d'OpenCode restent proposés |
 | Nom, binaire, config, chemins, variables | `dessein`, `dessein.json(c)`, `~/.config/dessein` et autres dossiers XDG, `.dessein/`, `DESSEIN_*` (traduites en `OPENCODE_*` au démarrage) |

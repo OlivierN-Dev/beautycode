@@ -65,6 +65,7 @@ export function parse(id: AgentID, text: string): AgentFile {
 
 export const files: Readonly<Record<AgentID, AgentFile>> = {
   dessein: parse("dessein", agents.dessein),
+  "dessein-plan": parse("dessein-plan", agents["dessein-plan"]),
   "art-director": parse("art-director", agents["art-director"]),
   "ux-architect": parse("ux-architect", agents["ux-architect"]),
   "ui-builder": parse("ui-builder", agents["ui-builder"]),
@@ -79,6 +80,14 @@ export const find = (agent: string): AgentFile | undefined => (isDesseinAgent(ag
 
 /** The agent that answers the user's first message. */
 export const defaultAgent: AgentID = "dessein"
+
+/**
+ * Project files an agent may still write when its prompt file turns edits off. Each is allowed after the agent's own
+ * rules (the last matching rule wins); a resource is the path relative to the session's directory.
+ */
+export const writable: Readonly<Partial<Record<AgentID, readonly string[]>>> = {
+  "dessein-plan": ["dessein/BRIEF.md", "dessein/DECISIONS.md"],
+}
 
 /** OpenCode's agents that would bypass Dessein's pipeline. */
 export const disabled = ["build", "plan", "general"] as const

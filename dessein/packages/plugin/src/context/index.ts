@@ -31,6 +31,13 @@ const excerpt = (file: RuleFile, ids: readonly string[], small: "condensed" | un
 /** Layer 3 per agent, in the order of PROMPTS.md §3. `slop-tells` is for the critic only: builders never see it. */
 export const ruleUses: Readonly<Record<AgentID, readonly RuleUse[]>> = {
   dessein: [complete("ux-principles"), complete("shipping"), condensedOnly("craft-floor"), condensedOnly("security")],
+  // Plan mode shapes the brief: the full UX principles, the other files condensed.
+  "dessein-plan": [
+    complete("ux-principles"),
+    condensedOnly("shipping"),
+    condensedOnly("craft-floor"),
+    condensedOnly("security"),
+  ],
   // TYPE and COLR complete, the rest condensed; on a small model, only the condensed section.
   "art-director": [excerpt("craft-floor", ["TYPE", "COLR"], undefined), condensedOnly("craft-floor")],
   // On a small model: the condensed UX principles and security (the abuse cases); SURF-01 is left out (§4 sizes).

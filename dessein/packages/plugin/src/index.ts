@@ -1,7 +1,7 @@
 import { define } from "@opencode/plugin/effect/plugin"
 import type { SessionContext } from "@opencode/plugin/effect/session"
 import { Effect } from "effect"
-import { defaultAgent, disabled, files, find, hidden } from "./agents"
+import { defaultAgent, disabled, files, find, hidden, writable } from "./agents"
 import { instructions, sizeInstructions } from "./context"
 import { memoryUses, projectMemory, withoutProjectInstructions } from "./context/memory"
 import { Definition } from "./rpc"
@@ -29,6 +29,8 @@ export const Plugin = define({
           item.mode = file.mode
           // After any rule already there, so the prompt file's restrictions win; the user's config still comes after.
           item.permissions.push(...file.permissions)
+          for (const resource of writable[file.id] ?? [])
+            item.permissions.push({ action: "edit", resource, effect: "allow" })
           // `system` stays empty: a non-empty one replaces OpenCode's base and model-family prompts. Layers 2 and 3
           // (agent prompt, rule files) are the agent's `instructions`, which OpenCode sends after its own.
           delete item.system

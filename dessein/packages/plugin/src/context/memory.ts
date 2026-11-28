@@ -17,6 +17,7 @@ export const FOLDER = "dessein"
 export const memoryUses: Readonly<Record<AgentID, { readonly files: readonly string[] | "all"; readonly agentsMd: boolean }>> =
   {
     dessein: { files: "all", agentsMd: true },
+    "dessein-plan": { files: "all", agentsMd: true },
     "art-director": { files: ["BRIEF.md", "DECISIONS.md"], agentsMd: false },
     "ux-architect": { files: ["BRIEF.md", "DESIGN.md", "DECISIONS.md"], agentsMd: false },
     "ui-builder": { files: ["DESIGN.md", "tokens.css", "SCREENS.md", "DECISIONS.md"], agentsMd: true },

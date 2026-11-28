@@ -102,6 +102,7 @@ const TITLES = ["Craft floor", "Slop tells", "UX principles", "Code quality", "S
 /** The `Condensed` sections each agent receives on a small model (PROMPTS.md §3, sized in §4). */
 const condensedFor = {
   dessein: ["UX principles", "Shipping", "Craft floor", "Security"],
+  "dessein-plan": ["UX principles", "Shipping", "Craft floor", "Security"],
   "art-director": ["Craft floor"],
   "ux-architect": ["UX principles", "Security"],
   "ui-builder": ["Craft floor", "Code quality", "Security"],
@@ -114,7 +115,7 @@ test("on a 32k-token model each agent receives its whole prompt and only Condens
 
   for (const [agent, titles] of Object.entries(condensedFor)) {
     const system = await systemFor(bench, agent)
-    const file = await readFile(path.join(AGENTS, `${agent}.md`), "utf8")
+    const file = (await readFile(path.join(AGENTS, `${agent}.md`), "utf8")).replaceAll("\r\n", "\n")
     expect(system, agent).toContain(file.replace(/^---\n[\s\S]*?\n---\n/, "").trim())
     for (const title of TITLES) {
       const listed = (titles as readonly string[]).includes(title)
