@@ -348,7 +348,10 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 - [ ] 2.34 Première publication
 
 ### 2.1 `bun run ci` vert sous Windows
-- **Faire :** la machine de développement est sous Windows (la cible de publication reste Linux et macOS, Q30). 12 tests de `dessein/packages/tui` y échouent, indépendamment du code de Dessein : liens symboliques refusés (`EPERM`, sans le mode développeur de Windows), délais de 5 s dépassés sur la sortie du shell, barre latérale du contexte. Corriger les tests de notre copie (jonction au lieu d'un lien sous Windows, par exemple) ; ce qui relève du cœur d'OpenCode passe par `PATCHES.md`.
+- **Faire :** la machine de développement est sous Windows (la cible de publication reste Linux et macOS, Q30). Trois paquets y échouent, indépendamment du code de Dessein :
+  - `dessein/packages/tui` (10 à 12 tests) : liens symboliques de dossier refusés (`EPERM` sans le mode développeur ; `test/fixture/fixture.ts:24` n'utilise pas `"junction"` sous Windows, contrairement à `plugin-source.test.ts:331`), délais de 5 s dépassés sur la sortie du shell, barre latérale du contexte ;
+  - `binary-test` (3 tests) et `ci` (6 tests : `branding`, `merge-main`, `main`) : ils lancent le binaire `dessein-linux-x64` que construit `bun run ci`, ou de faux exécutables shell, que Windows ne peut pas lancer. Choisir la cible du build selon la plateforme (`dessein-windows-x64`) et écrire les faux exécutables en `.cmd` sous Windows, ou réserver ces tests à Linux et macOS, à décider.
+  Ce qui relève du cœur d'OpenCode passe par `PATCHES.md`.
 - **Fini quand :** `bun run ci` sort en 0 sous Windows sans le mode développeur, et toujours sous Linux.
 
 ### 2.2 Agent `dessein-plan` (Q18) — fait
