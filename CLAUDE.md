@@ -14,14 +14,17 @@ Read before any work: `dessein/docs/PLAN.md` (decisions and current tasks), `des
 
 | Path | Content | State |
 | --- | --- | --- |
-| `dessein/agents/` | The 7 agent prompts (product content, not instructions for you) | Written |
+| `dessein/agents/` | The 7 agent prompts (product content, not instructions for you) | Written; 6 registered by the plugin, `backend` waits for v1 |
 | `dessein/rules/` | 6 rule files, 228 rules + 47 tells, format in `dessein/rules/FORMAT.md` | Written |
-| `dessein/directions/` | Starting art directions; `_template.md` is the format | 3 directions to write |
-| `dessein/templates/` | Documents copied into user projects + JSON schemas | Written |
-| `packages/*`, `script/`, root files | OpenCode's code: the fork, pinned tag in `dessein/PATCHES.md` | Forked at v2.4.1, unused clients removed |
-| `dessein/packages/tui` | Our TUI: a copy of OpenCode's TUI, made ours | Skeleton, replaced by the copy (task 1.16) |
-| `dessein/packages/plugin` | `@dessein/plugin` | Skeleton (`state/schema.ts`, `score/grid.ts` real) |
-| `dessein/packages/audit`, `lint`, `tokens`, `guidance`, `review` | Services, JSON in / JSON out | Skeletons (`tokens/contrast.ts`, `lint/whitelist.ts` real) |
+| `dessein/directions/` | Starting art directions; `_template.md` is the format | 3 directions to write (phase 2) |
+| `dessein/templates/` | Documents copied into user projects + JSON schemas | Written; `STATES.md` to write (phase 2) |
+| `packages/*`, `script/`, root files | OpenCode's code: the fork, pinned tag and every patch in `dessein/PATCHES.md` | Forked at v2.4.1, v2.4.2 merged, unused clients removed; `packages/tui` is OpenCode's original TUI, kept identical to upstream as a reference |
+| `dessein/packages/tui` | `@dessein/tui`: a copy of OpenCode's TUI (v2.4.2), made ours, launched by the CLI | Real: `dessein` theme, home wordmark, screens sidebar plugin (`src/feature-plugins/dessein/`) |
+| `dessein/packages/plugin` | `@dessein/plugin`, internal server plugin | Real: agents, prompt assembly, tools `palette_check`, `tokens_export`, `screen_status`, RPC `dessein`; `budget`, `commands`, `hooks`, `score/index.ts` are skeletons (`score/grid.ts` real) |
+| `dessein/packages/tokens` | Service: W3C tokens, WCAG contrast, CSS and Tailwind v4 export | Real |
+| `dessein/packages/audit`, `lint`, `guidance`, `review` | Services, JSON in / JSON out | Skeletons (`lint/whitelist.ts` real), phase 2 |
+| `dessein/packages/contract-tests`, `binary-test` | Contract tests (in-process OpenCode host, simulated model) and black-box tests of the built binary | Real |
+| `dessein/packages/ci` | `bun run ci`, `check:branding`, `merge:upstream` | Real |
 | `dessein/evals/` | Benchmark | Skeleton |
 
 Files under `dessein/agents/`, `dessein/rules/`, `dessein/directions/` and `dessein/templates/` are the product's content: they are read by Dessein's agents at runtime. Edit them only when the task is about them, and keep `dessein/rules/` in the format of `dessein/rules/FORMAT.md` (stable IDs, never reuse a removed ID).
@@ -30,7 +33,7 @@ Files under `dessein/agents/`, `dessein/rules/`, `dessein/directions/` and `dess
 
 We hold our own code to the rules we ship:
 - `dessein/rules/code-quality.md` and `dessein/rules/security.md` apply to this repository. Floor rules are never lowered.
-- TypeScript strict (`dessein/tsconfig.base.json`), Bun, workspaces under `dessein/packages/` (root workspaces). Check with `bun run typecheck:dessein` and `bun run test:dessein` from the root. No `any`, no suppressed errors, no skipped tests.
+- TypeScript strict (`dessein/tsconfig.base.json`), Bun, workspaces under `dessein/packages/` (root workspaces). Check with `bun run typecheck:dessein` and `bun run test:dessein` from the root; `bun run ci` runs every check CI runs (exit 0 before reporting work as done). No `any`, no suppressed errors, no skipped tests.
 - Services stay independent of OpenCode and of the TUI.
 - **Never modify OpenCode's code (anything outside `dessein/`) unless the change is listed in `dessein/PATCHES.md` first**, with its reason. Prefer the plugin API (server and TUI). `dessein/packages/tui` is our code and is not a patch.
 - Every new dependency: verify it exists on the official registry and is the real project before installing; justify it in one line.
@@ -45,7 +48,7 @@ We hold our own code to the rules we ship:
 
 ## Current phase
 
-Roadmap phase 1, **Foundations**: tasks 1.1 to 1.20 in `dessein/docs/PLAN.md`, in order, each with its verifiable done criterion.
+Roadmap phase 1, **Foundations**, is complete (tasks 1.1 to 1.20 in `dessein/docs/PLAN.md`). Next: phase 2, **MVP**, to be split into tasks in `dessein/docs/PLAN.md` with the user; the pending product decisions are listed there under « Décisions en attente ».
 
 ## Agent skills
 
