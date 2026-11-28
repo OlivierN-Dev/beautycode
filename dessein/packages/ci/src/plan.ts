@@ -42,8 +42,9 @@ export function plan(repo: Repo): Step[] {
       command: ["bun", "turbo", "typecheck", ...patchedPackages(repo).map((dir) => `--filter=./${dir}`)],
     },
     { name: "oxlint", command: ["bun", "x", "oxlint"] },
-    // Always rebuilt: the binary tests reuse an existing binary, which may be stale.
-    { name: "build linux x64", command: ["bun", "run", "--cwd", "packages/cli", "script/build.ts", "--single"] },
+    // Always rebuilt: the binary tests reuse an existing binary, which may be stale. `--single` builds for the machine
+    // CI runs on (Linux x64 on GitHub, Windows x64 on a Windows checkout); the tests find it with `hostBinary`.
+    { name: "build for this platform", command: ["bun", "run", "--cwd", "packages/cli", "script/build.ts", "--single"] },
     // Every package under dessein/packages, including contract-tests and binary-test.
     { name: "dessein tests (unit, contract, binary)", command: ["bun", "run", "test:dessein"] },
     // The root bunfig.toml refuses tests run from the root, so each package's tests run from the package.

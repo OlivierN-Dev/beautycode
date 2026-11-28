@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import path from "node:path"
 import { run } from "./run"
 import type { Step } from "./plan"
 
@@ -27,10 +28,11 @@ describe("ci runner", () => {
   test("runs every step from the repository root or the step's folder, skipping the ones not ready", async () => {
     const io = recorder()
     expect(await run(steps, { root: "/repo", ...io })).toBe(0)
+    // Paths are the platform's: `\repo\packages\core` on Windows.
     expect(io.ran).toEqual([
-      { command: ["first"], cwd: "/repo" },
-      { command: ["second"], cwd: "/repo/packages/core" },
-      { command: ["third"], cwd: "/repo" },
+      { command: ["first"], cwd: path.join("/repo") },
+      { command: ["second"], cwd: path.join("/repo", "packages/core") },
+      { command: ["third"], cwd: path.join("/repo") },
     ])
     expect(io.log).toContain("ci: skipped later (not written yet)")
   })

@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./binary": "./src/binary.ts"
+  },
   "scripts": {
     "typecheck": "bun check --no-script",
     "typecheck:tsc": "tsc --noEmit",

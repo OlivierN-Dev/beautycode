@@ -30,7 +30,7 @@ describe("ci plan", () => {
       "typecheck dessein packages",
       "typecheck patched core packages",
       "oxlint",
-      "build linux x64",
+      "build for this platform",
       "dessein tests (unit, contract, binary)",
       "branding check",
     ])

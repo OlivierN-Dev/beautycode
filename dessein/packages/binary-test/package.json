@@ -9,6 +9,7 @@
     "test": "bun test --timeout 300000"
   },
   "devDependencies": {
+    "@dessein/ci": "workspace:*",
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   }

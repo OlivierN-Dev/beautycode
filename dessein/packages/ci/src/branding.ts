@@ -3,6 +3,7 @@
 // SUBCOMMANDS sections, and a text render of the home screen (`dessein/packages/tui/script/home-frame.ts`).
 // Allowed: the "OpenCode Zen" provider, and the base version in `--version`.
 import path from "node:path"
+import { hostBinary } from "./binary"
 import { root } from "./repo"
 
 export type Output = { source: string; text: string }
@@ -61,7 +62,7 @@ function homeScreen(): Output {
 }
 
 function main() {
-  const binary = process.env.DESSEIN_BINARY ?? path.join(root, "packages/cli/dist/dessein-linux-x64/bin/dessein")
+  const binary = hostBinary(root)
   const exec: Exec = (args) => {
     const result = Bun.spawnSync([binary, ...args], {
       stdout: "pipe",

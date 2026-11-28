@@ -39,6 +39,7 @@
       "name": "@dessein/binary-test",
       "version": "0.0.0",
       "devDependencies": {
+        "@dessein/ci": "workspace:*",
         "@types/bun": "catalog:",
         "typescript": "catalog:",
       },

@@ -37,18 +37,35 @@ function fakeBinary(name: string, help: { root?: string; mcp?: string; list?: st
   }
   mkdirSync(dir, { recursive: true })
   for (const [file, text] of Object.entries(files)) writeFileSync(path.join(dir, file), text)
-  const script = `#!/bin/sh
-case "$*" in
-  "--version") cat "${dir}/version" ;;
-  "--help") cat "${dir}/root" ;;
-  "upgrade --help") cat "${dir}/upgrade" ;;
-  "mcp --help") cat "${dir}/mcp" ;;
-  "mcp list --help") cat "${dir}/list" ;;
-  *) echo "unexpected arguments: $*" >&2; exit 2 ;;
-esac
-`
+  // The answers, by arguments, in a script Bun runs; a launcher the platform can execute calls it.
+  const answers = {
+    "--version": "version",
+    "--help": "root",
+    "upgrade --help": "upgrade",
+    "mcp --help": "mcp",
+    "mcp list --help": "list",
+  }
+  const fake = path.join(dir, "fake.mjs")
+  writeFileSync(
+    fake,
+    `import { readFileSync } from "node:fs"
+const answers = ${JSON.stringify(answers)}
+const args = process.argv.slice(2).join(" ")
+const file = answers[args]
+if (file === undefined) {
+  process.stderr.write("unexpected arguments: " + args + "\\n")
+  process.exit(2)
+}
+process.stdout.write(readFileSync(${JSON.stringify(dir)} + "/" + file, "utf8"))
+`,
+  )
+  if (process.platform === "win32") {
+    const binary = path.join(dir, "dessein.cmd")
+    writeFileSync(binary, `@"${process.execPath}" "${fake}" %*\r\n`)
+    return binary
+  }
   const binary = path.join(dir, "dessein")
-  writeFileSync(binary, script)
+  writeFileSync(binary, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`)
   chmodSync(binary, 0o755)
   return binary
 }

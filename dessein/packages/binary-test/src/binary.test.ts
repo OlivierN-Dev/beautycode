@@ -1,3 +1,4 @@
+import { hostBinary } from "@dessein/ci/binary"
 import { beforeAll, describe, expect, test } from "bun:test"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -6,7 +7,22 @@ import path from "node:path"
 // Seam 2: the compiled binary, driven only through its command line.
 const root = path.resolve(import.meta.dir, "../../../..")
 const dist = path.join(root, "packages/cli/dist")
-const binary = process.env.DESSEIN_BINARY ?? path.join(dist, "dessein-linux-x64/bin/dessein")
+const binary = hostBinary(root)
+
+/** The arguments a process was started with, executable first, as the system reports them. */
+function commandLine(pid: number): string[] {
+  if (process.platform === "linux") return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean)
+  const query =
+    process.platform === "win32"
+      ? ["powershell", "-NoProfile", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`]
+      : ["ps", "-o", "args=", "-p", String(pid)]
+  const output = Bun.spawnSync(query, { stdout: "pipe", stderr: "pipe" }).stdout.toString().trim()
+  // Windows quotes the executable when its path has spaces; the arguments here have none.
+  return [...output.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2] ?? "")
+}
+
+/** An executable's name without the `.exe` Windows adds. */
+const executableName = (file: string) => path.basename(file).replace(/\.exe$/i, "")
 
 function run(args: string[], env: Record<string, string> = {}) {
   const result = Bun.spawnSync([binary, ...args], { env: { ...process.env, ...env }, stdout: "pipe", stderr: "pipe" })
@@ -20,7 +36,7 @@ beforeAll(() => {
     stdout: "inherit",
     stderr: "inherit",
   })
-  if (build.exitCode !== 0) throw new Error("The Linux x64 build failed")
+  if (build.exitCode !== 0) throw new Error(`The ${process.platform} ${process.arch} build failed`)
 }, 300_000)
 
 describe("dessein binary", () => {
@@ -31,7 +47,7 @@ describe("dessein binary", () => {
   })
 
   test("the build produces a dessein executable and no opencode one", () => {
-    const executables = [...new Bun.Glob("*/bin/*").scanSync({ cwd: dist })].map((file) => path.basename(file))
+    const executables = [...new Bun.Glob("*/bin/*").scanSync({ cwd: dist })].map(executableName)
     expect(executables).toContain("dessein")
     expect(executables.filter((name) => /^opencode/.test(name))).toEqual([])
   })
@@ -62,8 +78,8 @@ describe("dessein binary", () => {
 
       // The daemon was spawned as `dessein serve --service`.
       const pid = (info as { pid: number }).pid
-      const command = readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean)
-      expect(command.map((arg, index) => (index === 0 ? path.basename(arg) : arg))).toEqual([
+      const command = commandLine(pid)
+      expect(command.map((arg, index) => (index === 0 ? executableName(arg) : arg))).toEqual([
         "dessein",
         "serve",
         "--service",
