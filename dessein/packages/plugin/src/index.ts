@@ -64,7 +64,11 @@ export const Plugin = define({
           (models) =>
             models.data.find((info) => info.providerID === model.providerID && info.id === model.id)?.limit.context,
         ),
-        Effect.orElseSucceed(() => undefined),
+        Effect.catch((error) =>
+          Effect.logWarning("Dessein: model catalog not read, sizing rules for a large model", error).pipe(
+            Effect.as(undefined),
+          ),
+        ),
         Effect.map((context) => (context === undefined || context <= 0 ? Number.POSITIVE_INFINITY : context)),
       )
 
@@ -95,7 +99,14 @@ export const Plugin = define({
     const rpc = yield* ctx.rpc
       .register(Definition, {
         // A state file that no longer matches the schema reads as the empty state, rather than failing the client.
-        "state.get": () => states.read.pipe(Effect.orElseSucceed(() => empty)),
+        "state.get": () =>
+          states.read.pipe(
+            Effect.catch((error) =>
+              Effect.logWarning("Dessein: state.json not read, answering the empty state", error).pipe(
+                Effect.as(empty),
+              ),
+            ),
+          ),
         "captures.list": () => Effect.succeed([]),
       })
       .pipe(Effect.orDie)
