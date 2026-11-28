@@ -1,114 +1,49 @@
-<p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
-</p>
-<p align="center">The open source AI coding agent.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+# Dessein
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.zht.md">繁體中文</a> |
-  <a href="README.ko.md">한국어</a> |
-  <a href="README.de.md">Deutsch</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.fr.md">Français</a> |
-  <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
-  <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
-  <a href="README.uk.md">Українська</a> |
-  <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
+**Fork d'[OpenCode](https://github.com/anomalyco/opencode)**, non affilié à l'équipe OpenCode. Le dossier et le dépôt s'appellent `beautycode` ; le produit s'appelle **Dessein**.
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+Dessein est un agent de code open source en terminal. Il garde le moteur d'OpenCode — serveur, boucle d'agent, fournisseurs de modèles, outils et sessions — et y ajoute une couche produit/design : sept agents spécialisés, des règles de qualité, un service de *tokens* (W3C, contrastes WCAG) et sa propre interface terminal. L'objectif est de construire des produits complets dont l'interface est dessinée, accessible et utilisable, pas générique.
 
----
+## Pourquoi ce fork
 
-### Installation
+OpenCode fournit l'agent ; Dessein décide de ce qu'il produit. La logique de design est portée par le plugin interne `@dessein/plugin`, avec des agents comme `art-director`, `ux-architect`, `ui-builder`, `critic` et `reviewer`. Les prompts et les règles sont des fichiers du projet, pas du code applicatif.
+
+Le cœur d'OpenCode est forké au tag `v2.4.1`, puis `v2.4.2` a été fusionné comme répétition de la procédure de mise à jour. Chaque modification du cœur est justifiée et listée dans [`dessein/PATCHES.md`](dessein/PATCHES.md). Les clients web, desktop et VS Code ont été retirés : Dessein est uniquement un outil de terminal.
+
+## Organisation du dépôt
+
+| Chemin | Contenu |
+| --- | --- |
+| `packages/`, `script/`, fichiers à la racine | Cœur OpenCode forké |
+| `dessein/packages/plugin` | `@dessein/plugin` et ses sept agents |
+| `dessein/packages/tui` | Interface terminal de Dessein |
+| `dessein/packages/tokens`, `lint`, `audit`, `guidance`, `review` | Services de design et de vérification |
+| `dessein/agents`, `dessein/rules`, `dessein/directions`, `dessein/templates` | Contenu produit lu par les agents |
+| [`dessein/docs/PLAN.md`](dessein/docs/PLAN.md), [`dessein/docs/ARCHITECTURE.md`](dessein/docs/ARCHITECTURE.md) | Feuille de route et architecture |
+
+## Démarrer
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
+bun install
+bun run dev
 ```
 
-> [!TIP]
-> Remove versions older than 0.1.x before installing.
+Le binaire s'appelle `dessein`, la configuration `dessein.json` et les données sont stockées dans `~/.config/dessein` et `~/.local/share/dessein`. `dessein --version` indique la version de Dessein et la version d'OpenCode sur laquelle elle repose.
 
-### Desktop App (BETA)
+Vérifications disponibles : `bun run ci`, `bun run check:branding`, `bun run test:dessein` et `bun run test:opencode`.
 
-OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
+## Confidentialité
 
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+Par défaut, les mises à jour, le partage, les automatisations et le plugin navigateur sont désactivés ; la compatibilité Claude Code aussi. Seule la récupération du catalogue de modèles quitte la machine. Le détail est dans le patch n° 6 de [`dessein/PATCHES.md`](dessein/PATCHES.md).
 
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
+## Documentation
 
-#### Installation Directory
+- [`dessein/README.md`](dessein/README.md) — présentation du projet
+- [`dessein/docs/ARCHITECTURE.md`](dessein/docs/ARCHITECTURE.md) — architecture et distribution
+- [`dessein/docs/PLAN.md`](dessein/docs/PLAN.md) — décisions et tâches
+- [`dessein/PATCHES.md`](dessein/PATCHES.md) — modifications apportées à OpenCode
+- [`CLAUDE.md`](CLAUDE.md) — contexte pour les agents qui travaillent dans le dépôt
 
-The install script installs OpenCode to `$HOME/.opencode/bin`.
+## Licence
 
-### Agents
-
-OpenCode includes two built-in agents you can switch between with the `Tab` key.
-
-- **build** - Default, full-access agent for development work
-- **plan** - Read-only agent for analysis and code exploration
-  - Denies file edits by default
-  - Asks permission before running bash commands
-  - Ideal for exploring unfamiliar codebases or planning changes
-
-Also included is a **general** subagent for complex searches and multistep tasks.
-This is used internally and can be invoked using `@general` in messages.
-
-Learn more about [agents](https://opencode.ai/docs/agents).
-
-### Documentation
-
-For more info on how to configure OpenCode, [**head over to our docs**](https://opencode.ai/docs).
-
-### Contributing
-
-If you're interested in contributing to OpenCode, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
-
-### Building on OpenCode
-
-If you are working on a project that's related to OpenCode and is using "opencode" as part of its name, for example "opencode-dashboard" or "opencode-mobile", please add a note to your README to clarify that it is not built by the OpenCode team and is not affiliated with us in any way.
-
----
-
-**Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+MIT. Dessein est un fork d'[OpenCode](https://github.com/anomalyco/opencode) (MIT) et n'est pas affilié à son équipe. Voir [`LICENSE`](LICENSE) et [`dessein/NOTICE`](dessein/NOTICE).
