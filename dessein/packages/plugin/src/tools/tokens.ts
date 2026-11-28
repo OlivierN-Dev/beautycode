@@ -73,7 +73,7 @@ export function tokenTools(ctx: Context) {
         const output = { pass: result.pass, pairs: [...result.pairs] }
         return { output, content: JSON.stringify(output) }
       }),
-  }
+  } satisfies Tool.Info<typeof PaletteInput, typeof PaletteOutput>
 
   const tokensExport = {
     name: "tokens_export",
@@ -102,7 +102,7 @@ export function tokenTools(ctx: Context) {
         const output = { files: [paths.css, paths.theme], unmapped: [...result.unmapped] }
         return { output, content: JSON.stringify(output) }
       }),
-  }
+  } satisfies Tool.Info<typeof ExportInput, typeof ExportOutput>
 
   return { paletteCheck, tokensExport }
 }
