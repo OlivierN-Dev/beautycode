@@ -2,6 +2,9 @@ Dessein includes code from OpenCode (https://github.com/anomalyco/opencode),
 licensed under the MIT License. The OpenCode copyright and licence notice are
 kept in the LICENSE file at the repository root, next to Dessein's copyright.
 
+dessein/packages/tui is a copy of OpenCode's TUI (packages/tui), and its default
+"dessein" theme starts as a copy of OpenCode's theme; both stay under that licence.
+
 Dessein is not affiliated with or endorsed by the OpenCode team.
 
 The rule files in rules/ are written in our own words and draw on ideas from:
