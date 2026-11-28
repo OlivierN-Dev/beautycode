@@ -1,15 +1,18 @@
 import path from "node:path"
 import { stat } from "node:fs/promises"
 
+/** Project config folder, the same one the server reads (patch #2). */
+export const PROJECT_CONFIG_DIRECTORY = ".dessein"
+
 export function configDirectories(config: string, cwd: string) {
-  return [...new Set([config, ...ancestors(cwd).map((directory) => path.join(directory, ".opencode"))])]
+  return [...new Set([config, ...ancestors(cwd).map((directory) => path.join(directory, PROJECT_CONFIG_DIRECTORY))])]
 }
 
 export function projectConfigDirectories(project: string, cwd: string) {
   const directories = ancestors(cwd)
   return directories
     .slice(directories.indexOf(path.resolve(project)))
-    .map((directory) => path.join(directory, ".opencode"))
+    .map((directory) => path.join(directory, PROJECT_CONFIG_DIRECTORY))
 }
 
 export async function localProjectDirectory(cwd: string) {

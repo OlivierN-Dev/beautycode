@@ -139,12 +139,24 @@ test("theme directories include global config before project directories", async
   const global = path.join(tmp.path, "global")
   const project = path.join(tmp.path, "repo", "package")
   await mkdir(path.join(global, "themes"), { recursive: true })
-  await mkdir(path.join(project, ".opencode", "themes"), { recursive: true })
+  await mkdir(path.join(project, ".dessein", "themes"), { recursive: true })
   await writeFile(path.join(global, "themes", "global.json"), JSON.stringify({ source: "global" }))
-  await writeFile(path.join(project, ".opencode", "themes", "project.json"), JSON.stringify({ source: "project" }))
+  await writeFile(path.join(project, ".dessein", "themes", "project.json"), JSON.stringify({ source: "project" }))
 
   await expect(discoverThemes(configDirectories(global, project))).resolves.toEqual({
     global: { source: "global" },
     project: { source: "project" },
   })
+})
+
+test("project themes are read from .dessein, not .opencode", async () => {
+  await using tmp = await tmpdir()
+  const global = path.join(tmp.path, "global")
+  const project = path.join(tmp.path, "repo")
+  await mkdir(path.join(project, ".dessein", "themes"), { recursive: true })
+  await mkdir(path.join(project, ".opencode", "themes"), { recursive: true })
+  await writeFile(path.join(project, ".dessein", "themes", "ours.json"), JSON.stringify({ source: "dessein" }))
+  await writeFile(path.join(project, ".opencode", "themes", "theirs.json"), JSON.stringify({ source: "opencode" }))
+
+  await expect(discoverThemes(configDirectories(global, project))).resolves.toEqual({ ours: { source: "dessein" } })
 })
