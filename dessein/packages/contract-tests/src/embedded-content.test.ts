@@ -1,4 +1,4 @@
-import { directions, templates } from "@dessein/plugin/content"
+import { agents, directions, rules, templates } from "@dessein/plugin/content"
 import { expect, test } from "bun:test"
 import { rename } from "node:fs/promises"
 import path from "node:path"
@@ -9,6 +9,13 @@ import { Bench, Script } from "./index"
 const folders = ["agents", "rules", "directions", "templates"].map((name) => {
   const folder = path.resolve(import.meta.dir, "../../..", name)
   return { folder, moved: `${folder}.moved-by-contract-test` }
+})
+
+// A Windows checkout with `core.autocrlf` turns the content files into CRLF; the agent frontmatter parser and the
+// templates copied into a project expect LF.
+test("embedded texts use LF line endings whatever the checkout's", () => {
+  const texts = [agents, rules, directions, templates].flatMap((group) => Object.entries(group))
+  expect(texts.filter(([, text]) => text.includes("\r")).map(([name]) => name)).toEqual([])
 })
 
 // The bench imports the plugin when this file loads, as the binary bundles it; the folders move only afterwards, so

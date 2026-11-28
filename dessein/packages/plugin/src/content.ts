@@ -24,34 +24,37 @@ import screens from "../../../templates/SCREENS.md" with { type: "text" }
 import desseinSchema from "../../../templates/dessein.schema.json" with { type: "text" }
 import stateSchema from "../../../templates/state.schema.json" with { type: "text" }
 
+// A Windows checkout with `core.autocrlf` gives CRLF files; parsers and copied templates expect LF.
+const lf = (text: string): string => text.replaceAll("\r\n", "\n")
+
 /** Agent files of `dessein/agents/`, by agent id. `backend.md` is not embedded: the back end waits for v1 (Q31). */
 export const agents = {
-  dessein,
-  "art-director": artDirector,
-  "ux-architect": uxArchitect,
-  "ui-builder": uiBuilder,
-  critic,
-  reviewer,
+  dessein: lf(dessein),
+  "art-director": lf(artDirector),
+  "ux-architect": lf(uxArchitect),
+  "ui-builder": lf(uiBuilder),
+  critic: lf(critic),
+  reviewer: lf(reviewer),
 } as const
 export type AgentID = keyof typeof agents
 
 /** Rule files of `dessein/rules/` (FORMAT.md is for humans and never embedded). */
 export const rules = {
-  "code-quality": codeQuality,
-  "craft-floor": craftFloor,
-  security,
-  shipping,
-  "slop-tells": slopTells,
-  "ux-principles": uxPrinciples,
+  "code-quality": lf(codeQuality),
+  "craft-floor": lf(craftFloor),
+  security: lf(security),
+  shipping: lf(shipping),
+  "slop-tells": lf(slopTells),
+  "ux-principles": lf(uxPrinciples),
 } as const
 export type RuleFile = keyof typeof rules
 
 /** Direction files of `dessein/directions/`, by slug; `_template` is the format a new direction follows. */
 export const directions = {
-  _template: directionTemplate,
-  "contemporary-brutalist": contemporaryBrutalist,
-  "swiss-editorial": swissEditorial,
-  "warm-craft": warmCraft,
+  _template: lf(directionTemplate),
+  "contemporary-brutalist": lf(contemporaryBrutalist),
+  "swiss-editorial": lf(swissEditorial),
+  "warm-craft": lf(warmCraft),
 } as const
 export type DirectionFile = keyof typeof directions
 
@@ -63,11 +66,11 @@ function jsonText(content: unknown): string {
 
 /** Files of `dessein/templates/`, by the name they take when copied into a user's project. */
 export const templates = {
-  "BRIEF.md": brief,
-  "DECISIONS.md": decisions,
-  "DESIGN.md": design,
-  "SCREENS.md": screens,
-  "dessein.schema.json": jsonText(desseinSchema),
-  "state.schema.json": jsonText(stateSchema),
+  "BRIEF.md": lf(brief),
+  "DECISIONS.md": lf(decisions),
+  "DESIGN.md": lf(design),
+  "SCREENS.md": lf(screens),
+  "dessein.schema.json": lf(jsonText(desseinSchema)),
+  "state.schema.json": lf(jsonText(stateSchema)),
 } as const
 export type TemplateFile = keyof typeof templates
