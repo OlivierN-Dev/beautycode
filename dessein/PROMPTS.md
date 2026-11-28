@@ -10,7 +10,7 @@ Ce fichier dit quels fichiers existent, ce que chaque agent reçoit, et dans que
 | `agents/art-director.md` | Direction visuelle : 3 pistes, `DESIGN.md` et `tokens.json` | Écrit |
 | `agents/ux-architect.md` | Parcours, écrans, états, cas d'abus : `SCREENS.md` | Écrit |
 | `agents/ui-builder.md` | Code du front à partir des tokens | Écrit |
-| `agents/backend.md` | API, données, auth, déploiement | Écrit |
+| `agents/backend.md` | API, données, auth, déploiement | Écrit (pas enregistré par le plugin avant la v1) |
 | `agents/critic.md` | Critique des captures, jamais du code | Écrit |
 | `agents/reviewer.md` | Relecture du code et vrais contrôles | Écrit |
 | `rules/craft-floor.md` | 73 règles de qualité visuelle et d'interaction, dont 19 non négociables | Écrit |
@@ -41,6 +41,8 @@ Toujours du plus stable au plus changeant. Les couches 1 à 3 ne changent pas d'
 6. **Message de l'utilisateur**, pour l'agent principal seulement.
 
 Une règle d'or : un agent ne reçoit jamais un fichier qui n'est pas listé pour lui. Les agents qui construisent ne voient jamais `slop-tells.md`.
+
+**État à la fin de la phase 1.** Les couches 1 à 4 sont assemblées par le plugin (`dessein/packages/plugin/src/context/`) et vérifiées par les tests de contrat sur la requête que reçoit le modèle simulé (`agents.test.ts`, `context.test.ts`, `base-prompt.test.ts`). Prompts et règles sont intégrés au binaire à la compilation : aucun fichier n'est lu sur le disque à l'exécution (`embedded-content.test.ts`). En attendant que le message de délégation nomme l'écran (phase 2), « l'entrée de l'écran dans `SCREENS.md` » est le fichier entier. Restent pour la phase 2 : la couche 5 de `critic` et `reviewer` (outils `critique` et `code_review`) et le tri des règles par tâche (§5).
 
 ## 3. Ce que reçoit chaque agent
 
