@@ -6,6 +6,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./content": "./src/content.ts",
     "./rpc": "./src/rpc.ts",
     "./state": "./src/state/schema.ts"
   },

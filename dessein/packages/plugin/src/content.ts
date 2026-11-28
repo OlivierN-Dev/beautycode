@@ -12,6 +12,16 @@ import security from "../../../rules/security.md" with { type: "text" }
 import shipping from "../../../rules/shipping.md" with { type: "text" }
 import slopTells from "../../../rules/slop-tells.md" with { type: "text" }
 import uxPrinciples from "../../../rules/ux-principles.md" with { type: "text" }
+import directionTemplate from "../../../directions/_template.md" with { type: "text" }
+import contemporaryBrutalist from "../../../directions/contemporary-brutalist.md" with { type: "text" }
+import swissEditorial from "../../../directions/swiss-editorial.md" with { type: "text" }
+import warmCraft from "../../../directions/warm-craft.md" with { type: "text" }
+import brief from "../../../templates/BRIEF.md" with { type: "text" }
+import decisions from "../../../templates/DECISIONS.md" with { type: "text" }
+import design from "../../../templates/DESIGN.md" with { type: "text" }
+import screens from "../../../templates/SCREENS.md" with { type: "text" }
+import desseinSchema from "../../../templates/dessein.schema.json" with { type: "text" }
+import stateSchema from "../../../templates/state.schema.json" with { type: "text" }
 
 /** Agent files of `dessein/agents/`, by agent id. `backend.md` is not embedded: the back end waits for v1 (Q31). */
 export const agents = {
@@ -34,3 +44,29 @@ export const rules = {
   "ux-principles": uxPrinciples,
 } as const
 export type RuleFile = keyof typeof rules
+
+/** Direction files of `dessein/directions/`, by slug; `_template` is the format a new direction follows. */
+export const directions = {
+  _template: directionTemplate,
+  "contemporary-brutalist": contemporaryBrutalist,
+  "swiss-editorial": swissEditorial,
+  "warm-craft": warmCraft,
+} as const
+export type DirectionFile = keyof typeof directions
+
+// TypeScript types a JSON import as its parsed value even with `type: "text"`; Bun gives the file's text.
+function jsonText(content: unknown): string {
+  if (typeof content !== "string") throw new TypeError("a JSON template was not imported as text")
+  return content
+}
+
+/** Files of `dessein/templates/`, by the name they take when copied into a user's project. */
+export const templates = {
+  "BRIEF.md": brief,
+  "DECISIONS.md": decisions,
+  "DESIGN.md": design,
+  "SCREENS.md": screens,
+  "dessein.schema.json": jsonText(desseinSchema),
+  "state.schema.json": jsonText(stateSchema),
+} as const
+export type TemplateFile = keyof typeof templates

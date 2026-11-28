@@ -10,6 +10,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@dessein/plugin": "workspace:*",
     "@opencode/sdk": "workspace:*"
   },
   "devDependencies": {

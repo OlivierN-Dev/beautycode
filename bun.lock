@@ -55,6 +55,7 @@
       "name": "@dessein/contract-tests",
       "version": "0.0.0",
       "dependencies": {
+        "@dessein/plugin": "workspace:*",
         "@opencode/sdk": "workspace:*",
       },
       "devDependencies": {
