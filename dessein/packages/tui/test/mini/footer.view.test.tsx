@@ -1625,33 +1625,33 @@ test("direct footer rejects local commands submitted with the queue shortcut", a
   }
 })
 
-// OpenTUI currently crashes Bun in the full `test/cli/run` directory run here.
-// Re-enable after the upstream OpenTUI fix lands in this repo.
-test.skip("direct footer recreates the frame across command panel transitions", async () => {
+test("direct footer recreates the frame across command panel transitions", async () => {
   const app = await renderFooter()
 
   try {
     await app.renderOnce()
+    const composer = app.captureCharFrame()
 
     for (let index = 0; index < 3; index++) {
       const composerFrame = footerComposerFrame(app.renderer.root)
       app.mockInput.pressKey("p", { ctrl: true })
       await app.renderOnce()
-
       expect(app.captureCharFrame()).toContain("Commands")
-      expect(footerComposerFrame(app.renderer.root)).not.toBe(composerFrame)
+      expect(app.captureCharFrame()).not.toContain("┃")
+
       app.mockInput.pressKey("c", { ctrl: true })
       await app.renderOnce()
-      expect(app.captureCharFrame()).not.toContain("Commands")
-      expect(app.captureCharFrame()).not.toContain("┃")
-      expect(app.captureCharFrame()).not.toContain("█")
+      // Closing the panel leaves exactly the composer the footer started with, with no panel residue.
+      expect(app.captureCharFrame()).toBe(composer)
+      // The panel replaces the composer while open, so the composer comes back in a new frame.
+      expect(footerComposerFrame(app.renderer.root)).not.toBe(composerFrame)
     }
   } finally {
     app.cleanup()
   }
 })
 
-test.skip("direct footer dispatches leader variant binding only when leader is registered", async () => {
+test("direct footer dispatches leader variant binding only when leader is registered", async () => {
   const calls: string[] = []
   const app = await renderFooter({
     tuiConfig: createTuiResolvedConfig({ keybinds: { leader: "ctrl+x", "variant.cycle": "<leader>t" } }),
