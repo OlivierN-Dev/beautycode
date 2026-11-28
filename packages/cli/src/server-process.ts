@@ -126,22 +126,12 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
             ),
             // Config reads .claude only for skills; CLAUDE.md is gated under instructions.
             // Dessein patch #6: off unless DESSEIN_ENABLE_CLAUDE_CODE (read as OPENCODE_ENABLE_CLAUDE_CODE) is set.
-            claude:
-              truthy(process.env.OPENCODE_ENABLE_CLAUDE_CODE) &&
-              !(
-                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
-                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS)
-              ),
+            claude: claudeCode(process.env.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS),
             file: process.env.OPENCODE_CONFIG,
             content: process.env.OPENCODE_CONFIG_CONTENT,
           },
           instructions: {
-            claude:
-              truthy(process.env.OPENCODE_ENABLE_CLAUDE_CODE) &&
-              !(
-                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) ||
-                truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT)
-              ),
+            claude: claudeCode(process.env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT),
           },
           windows: {
             gitbash: process.env.OPENCODE_GIT_BASH_PATH,
@@ -233,6 +223,15 @@ function serviceURL(hostname: string, port: number) {
 
 function truthy(value?: string) {
   return value === "1" || value?.toLowerCase() === "true"
+}
+
+// Dessein patch #6: Claude compatibility is off unless DESSEIN_ENABLE_CLAUDE_CODE (read as OPENCODE_ENABLE_CLAUDE_CODE)
+// is set, and upstream's switches can still turn all of it, or one part, off.
+function claudeCode(partDisabled?: string) {
+  return (
+    truthy(process.env.OPENCODE_ENABLE_CLAUDE_CODE) &&
+    !(truthy(process.env.OPENCODE_DISABLE_CLAUDE_CODE) || truthy(partDisabled))
+  )
 }
 
 function addressInUse(error: unknown): boolean {
