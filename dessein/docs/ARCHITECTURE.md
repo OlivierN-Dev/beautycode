@@ -1,6 +1,6 @@
 # Architecture de Dessein
 
-Version du 27 novembre 2026, mise à jour après la séance de questions (décisions détaillées et numérotées dans `docs/PLAN.md`). Source de vérité pour l'architecture ; les détails de comportement des agents sont dans `agents/`, les règles dans `rules/`, l'assemblage des prompts dans `PROMPTS.md`.
+Version du 28 novembre 2026, à jour à la fin de la phase 1 (décisions détaillées et numérotées dans `docs/PLAN.md`). Source de vérité pour l'architecture ; les détails de comportement des agents sont dans `agents/`, les règles dans `rules/`, l'assemblage des prompts dans `PROMPTS.md`.
 
 ## En une phrase
 
@@ -17,6 +17,8 @@ Dessein est un fork complet d'OpenCode : on garde le moteur (serveur, boucle d'a
 | `dessein/packages/tui` | `@dessein/tui`, copie de `packages/tui` (tenue à jour à chaque fusion) devenue notre code |
 | `dessein/packages/{tokens,lint,audit,review,guidance}` | Services, indépendants d'OpenCode et de la TUI |
 | `dessein/packages/contract-tests` | Tests de contrat avec le serveur d'OpenCode |
+| `dessein/packages/binary-test` | Tests du binaire compilé (nom, `--version`, daemon, dossiers XDG) |
+| `dessein/packages/ci` | `bun run ci`, vérification de marque, script de fusion d'upstream |
 | `dessein/evals/`, `dessein/docs/` | Benchmark, documentation |
 
 Les paquets internes `@opencode/*` ne sont pas renommés (privés, et renommer rendrait chaque fusion ingérable).
@@ -40,16 +42,17 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Outils de code, LSP, MCP | Gardés |
 | Sessions (SQLite) | Gardées |
 | Système de plugins V2 | Gardé : notre point d'entrée |
-| TUI | Copiée dans `dessein/packages/tui` et refaite à notre façon |
-| Agents par défaut | `build`, `plan`, `general` désactivés ; `explore` gardé en sous-agent caché ; nos 7 agents ajoutés par le plugin |
+| TUI | Copiée dans `dessein/packages/tui` et refaite à notre façon ; le CLI ne dépend plus que de la copie (patch #8) |
+| Agents par défaut | `build`, `plan`, `general` désactivés ; `explore` gardé en sous-agent caché ; nos 6 agents ajoutés par le plugin (`dessein` par défaut, `art-director`, `ux-architect`, `ui-builder`, `critic`, `reviewer`) ; `backend` attend la v1 |
 | Prompt de base par famille de modèle | Gardé (il apprend l'usage des outils) ; première ligne renommée |
 | Thèmes | Thème `dessein` par défaut (JSON, schéma de `@opencode/theme`, clair et sombre ; en phase 1, copie renommée du thème d'OpenCode : `dessein/packages/tui/src/theme/assets/v2/dessein.json`) ; les thèmes d'OpenCode restent proposés |
 | Nom, binaire, config, chemins, variables | `dessein`, `dessein.json(c)`, `~/.config/dessein` et autres dossiers XDG, `.dessein/`, `DESSEIN_*` (traduites en `OPENCODE_*` au démarrage) |
 | Clients web, desktop, VS Code, services cloud | Supprimés du fork |
 | Navigateur d'OpenCode (`plugin-browser`) | Désactivé : il exige l'application de bureau |
 | Compatibilité Claude (`.claude/`, `CLAUDE.md`) | Désactivée par l'hôte (réactivable par `DESSEIN_ENABLE_CLAUDE_CODE=1`) ; `AGENTS.md` du projet gardé |
-| Envoi de données | Rien par défaut : mise à jour, partage et automatisations désactivés ; seule requête qui quitte la machine : le catalogue de modèles (`https://models.opencode.ai`, GET, aucune donnée sur l'utilisateur), signalée par `dessein doctor` et coupée par `DESSEIN_DISABLE_MODELS_FETCH=1` |
+| Envoi de données | Rien par défaut : mise à jour, partage et automatisations désactivés ; seule requête qui quitte la machine : le catalogue de modèles (`https://models.opencode.ai`, GET, aucune donnée sur l'utilisateur), coupée par `DESSEIN_DISABLE_MODELS_FETCH=1` (et signalée par `dessein doctor` en phase 2) |
 | Sondes des modèles locaux | Gardées : au démarrage, l'hôte interroge `127.0.0.1:1234` (LM Studio), `127.0.0.1:11434` (Ollama) et `127.0.0.1:8000` (vLLM) pour trouver un modèle local. Elles ne comptent pas comme requêtes sortantes : elles restent sur la boucle locale, ne quittent jamais la machine et ne portent rien sur l'utilisateur ni son code. La promesse « rien n'est envoyé » porte sur ce qui quitte la machine ; le test de contrat ne tolère que des hôtes de boucle locale (`127.0.0.1`, `localhost`, `[::1]`) en plus du catalogue |
+| Notifications vers téléphone (`packages/core/src/push/*`, depuis v2.4.2) | Gardées, sans effet par défaut (vérifié le 28 novembre 2026). Le serveur surveille toujours les fins de tour, les questions et les demandes de permission, mais n'envoie rien tant qu'aucun téléphone n'est enregistré (`PushList.hasDevices()`). Un téléphone ne s'enregistre que par l'API du serveur (routes `push`, appelées par l'application mobile d'OpenCode ; ni le CLI ni notre TUI ne les appellent), avec une URL de rappel limitée aux relais d'Anomaly (`opencode-notify-relay.anomalyco.workers.dev`, `notify.dev.opencode.ai`). Une fois un téléphone enregistré, chaque notification (titre de la session, texte d'une question, action et ressources d'une permission) part chiffrée pour ce téléphone vers ce relais. La liste vit dans la base de Dessein (dossiers `dessein`), donc un téléphone enregistré auprès d'OpenCode ne reçoit rien de Dessein |
 | Défauts de config | Document sans chemin, de plus basse priorité, chargé par l'hôte (patch #6) : `update: "disable"`, `share: "disabled"`, `automations: false`, `plugins: ["-opencode.browser"]`. Toute config de l'utilisateur les remplace ; `dessein debug config` les montre. Le CLI lit sa politique de mise à jour dans ses propres fichiers de config globale et traite `update` absent comme `"disable"` |
 
 ## Ce que permet l'API de plugins (vérifié sur v2.4.2)
@@ -64,6 +67,7 @@ En dessous : le projet de l'utilisateur, avec son dossier `dessein/` (mémoire d
 | Lint après chaque écriture | `ctx.tool.hook("execute.after")` sur les outils d'édition | Non |
 | Commandes | `ctx.command.transform` | Non |
 | Événements vers la TUI | Définition RPC `dessein` (`ctx.rpc.register`) : événements `state.changed`, `budget.updated`, `render.progress` ; méthodes `state.get`, `captures.list`. Reçus en SSE sous `rpc.dessein.<nom>`. La définition est exportée par `@dessein/plugin/rpc` ; `state.changed` porte l'état complet (`data` = contenu de `state.json`) | Non |
+| Barre latérale de la TUI | Plugin TUI interne `dessein.sidebar.screens` (`dessein/packages/tui/src/feature-plugins/dessein/screens.tsx`, déclaré dans `src/plugin/builtins.ts` de notre copie) : `replace` sur l'emplacement `sidebar.content`, lit `state.get` avec le dossier de la session, puis suit `rpc.dessein.state.changed` filtré sur ce dossier. Les éléments d'OpenCode de cet emplacement (contexte, limite, MCP, todo) ne s'affichent plus ; `sidebar.footer` est gardé | Non (notre copie) |
 | Captures pour le critic | L'outil de délégation n'accepte que du texte. Les outils `critique` et `code_review` du plugin créent la session enfant (`session.create` avec `parentID`), envoient le message assemblé avec les captures en pièces jointes (`PromptInput.files`), attendent la fin et valident le JSON | Non |
 | Capacités des modèles | `ctx.model.list()` : `capabilities.tools`, `input` (image), `limit.context`, `cost` | Non |
 | Budget | `ctx.event.subscribe` sur `session.usage.*` / `session.step.ended`, puis `ctx.session.interrupt` | Non |
@@ -125,18 +129,19 @@ Estimé (à mesurer au benchmark) : ~0,85 $ par écran et par tour tout en Sonne
 
 ## Suivre OpenCode
 
-Version figée ; modifications du cœur seulement si un plugin ne peut pas faire la même chose, listées dans `PATCHES.md`. Fusion du tag (pas de rebase), une fois par mois ou pour un correctif de sécurité, par `script/dessein-merge.sh` ; correctifs de la TUI reportés à la main depuis `git diff` de `packages/tui` ; puis tests de contrat → tests → benchmark → publication. Procédure complète dans `PATCHES.md`.
+Version figée ; modifications du cœur seulement si un plugin ne peut pas faire la même chose, listées dans `PATCHES.md`. Fusion du tag (pas de rebase), une fois par mois ou pour un correctif de sécurité, par `bun run merge:upstream <tag>` (`dessein/packages/ci/src/merge.ts`, déjà utilisé pour v2.4.2) ; correctifs de la TUI reportés à la main depuis `git diff` de `packages/tui` ; puis tests de contrat → tests → benchmark → publication. Procédure complète dans `PATCHES.md`.
 
 ## Tests de Dessein
 
-- **Contrat** (`dessein/packages/contract-tests`) : hôte `@opencode/sdk` dans le processus, avec notre plugin, une base en mémoire, un dossier de projet temporaire et un modèle simulé. Vérifie agent par défaut, agents absents, ordre des couches du prompt, outils, événements RPC, pièces jointes de la session du critic, aucune requête qui quitte la machine au démarrage hormis le catalogue (les sondes de modèles locaux sur la boucle locale sont tolérées, voir plus haut). `Bench.start({ files })` écrit des fichiers dans le projet avant sa première ouverture (les instructions comme `AGENTS.md` sont lues à l'activation, sans surveillance de fichiers dans le banc).
+- **Contrat** (`dessein/packages/contract-tests`) : hôte `@opencode/sdk` dans le processus, avec notre plugin, une base en mémoire, un dossier de projet temporaire et un modèle simulé. Vérifie en phase 1 : agent par défaut et agents absents, retour des agents d'OpenCode sans notre plugin, sous-agents et permissions tirées des fichiers de prompt, ordre et contenu des couches du prompt par agent (sections `Condensed` sur un modèle à 32k), contenu intégré au binaire, défauts de config, `palette_check`, `tokens_export`, `screen_status` et l'événement RPC, aucune requête qui quitte la machine au démarrage et pendant un premier tour hormis le catalogue (les sondes de modèles locaux sur la boucle locale sont tolérées, voir plus haut). `Bench.start({ files })` écrit des fichiers dans le projet avant sa première ouverture (les instructions comme `AGENTS.md` sont lues à l'activation, sans surveillance de fichiers dans le banc).
   - **Modèle simulé (choix de la tâche 1.8)** : un faux fournisseur compatible OpenAI (paquet `@opencode/ai/providers/openai-compatible`, `baseURL` en `.invalid`), répondu par l'option `fetch` de l'hôte, sans socket ni port. Les tours sont scriptés (texte, appels d'outils) et chaque requête reçue est gardée en entier (parties système, messages, outils). L'agent caché `title` reçoit son propre modèle, qui répond un titre fixe hors script.
   - **Pourquoi pas `@opencode/simulation`** : il est fait pour piloter la TUI depuis un processus extérieur (manifeste `OPENCODE_DRIVE`, serveur de contrôle WebSocket sur 127.0.0.1) et remplace tout le client HTTP du serveur, ce qui masquerait les requêtes que le test « aucune requête au démarrage » doit voir. Le faux fournisseur ne passe que par des options publiques de l'hôte (`fetch`, `config.content`, `models.fetch`) et par le format de requête d'OpenAI, stable d'une version à l'autre ; la même fonction `fetch` refuse et note toute autre requête sortante.
   - **Typage** : le paquet compile les sources d'OpenCode qu'il importe ; son `tsconfig.json` garde `strict` mais désactive `exactOptionalPropertyTypes` et `noUncheckedIndexedAccess` (comme OpenCode), sans quoi le code d'OpenCode ne passe pas. Même réglage pour `@dessein/plugin`, qui importe `@opencode/plugin`.
   - **Activation** : un emplacement froid active ses plugins en arrière-plan, et les lectures comme `agent.list` ne l'attendent pas. `Bench.start` attend donc que l'inventaire des plugins (`plugin.list`) soit rempli.
-- **Services** : lint (exemples qui doivent déclencher / ne pas déclencher chaque règle), audit (pages à défauts connus), review (projets à failles connues).
-- **Plugin** : impossible de valider un écran sans deux PASS.
-- **TUI** : composants + captures du terminal.
+- **Binaire** (`dessein/packages/binary-test`) : le binaire compilé, en boîte noire, sous un `HOME` temporaire : nom `dessein` sans exécutable `opencode`, `--version`, `dessein service start|status` et le fichier d'enregistrement sous `$XDG_STATE_HOME/dessein/`. Les tests des patches dans les paquets d'OpenCode sont listés dans `dessein/packages/ci/src/patch-tests.ts`.
+- **Services** : `tokens` (fixtures valides et invalides, ratios connus, instantanés des exports, compilation du thème par Tailwind v4) ; à venir : lint (exemples qui doivent déclencher / ne pas déclencher chaque règle), audit (pages à défauts connus), review (projets à failles connues).
+- **Plugin** (phase 2) : impossible de valider un écran sans deux PASS ; pièces jointes de la session du critic.
+- **TUI** : la suite de tests de la copie, plus des stories rendues en texte (`testRender` d'OpenTUI) : la barre latérale des écrans (`test/feature-plugins/dessein-screens.test.tsx`) et l'accueil (`test/fixture/home-frame.ts`, réutilisé par `check:branding`).
 - **Bout en bout** avec un modèle simulé.
 - **Benchmark** : 5 briefs (2 operate, 2 persuade, 1 read) × 2 modèles (un gratuit figé, Sonnet 5.5) × 2 systèmes (Dessein, OpenCode `build`). Contrôles automatiques, coût par écran, notation humaine à l'aveugle. Le résultat de référence sert de plancher : une régression bloque la publication.
 
@@ -152,7 +157,7 @@ Binaire par système (Bun compile), Linux x64/arm64 et macOS arm64/x64 ; Windows
 
 ## Roadmap
 
-1. **Fondations** : fork (base v2.4.1, fusion de v2.4.2 en répétition), nettoyage, renommage, défauts, plugin interne avec les agents, copie de la TUI lancée par le CLI, événement RPC affiché, service `tokens` complet et ses deux outils de bout en bout, tests de contrat, CI. Détail et critères de fin : `docs/PLAN.md`.
+1. **Fondations** (terminée le 28 novembre 2026) : fork (base v2.4.1, fusion de v2.4.2 en répétition), nettoyage, renommage, défauts, plugin interne avec les agents, copie de la TUI lancée par le CLI, événement RPC affiché, service `tokens` complet et ses deux outils de bout en bout, tests de contrat, CI. Détail et critères de fin : `docs/PLAN.md`.
 2. **MVP** : agents dessein, art-director, ux-architect, ui-builder, critic, reviewer ; services lint, audit (sans perf), review, guidance ; machine à états, score, budget ; TUI : Session (barre latérale du pipeline), Direction (porte 1), Écrans (captures affichées dans le terminal, porte 2) ; identité de la TUI (3 pistes, choix de l'utilisateur) ; 3 directions ; Next.js (App Router) et React + Vite, Tailwind v4, TypeScript ; produits neufs, front sur données locales typées ; benchmark de référence ; première publication.
 3. **v1** : backend ; mode produit existant ; perf_audit (et sa place dans la définition du terminé) ; Tailwind v3, CSS Modules, Vue, Svelte ; React Native et Flutter via le web ; Windows.
 4. **Plus tard** : SwiftUI et Compose, `moodboard`, `type_pair`, adaptateur ESLint du lint, mémoire de goût, directions communautaires.
@@ -161,7 +166,17 @@ Binaire par système (Bun compile), Linux x64/arm64 et macOS arm64/x64 ; Windows
 
 Nom Dessein (commande `dessein`) · licence MIT · fork complet d'OpenCode, TUI partie de la sienne · TUI seule · tous les modèles · toutes les stacks à terme (web d'abord) · 3 directions au MVP : chaleureux artisanal, éditorial suisse, brutaliste contemporain · open source, aucune donnée sur l'utilisateur envoyée par défaut. Liste complète et numérotée (Q1–Q37) dans `docs/PLAN.md`.
 
+Tranché pendant la phase 1 (questions alors ouvertes) :
+- **Modèle simulé des tests de contrat** : faux fournisseur compatible OpenAI répondu par l'option `fetch` de l'hôte, pas `@opencode/simulation` (voir « Tests de Dessein »).
+- **Couches 2 et 3 du prompt** : hook `context` sur v2.4.1, champ `instructions` de l'agent depuis la fusion de v2.4.2 (décision de l'utilisateur du 27 novembre 2026).
+- **Température** : posée par le hook `context`, car OpenCode n'envoie pas le `request.body` d'un agent.
+- **Sondes des modèles locaux et notifications vers téléphone** : gardées ; elles ne font rien sortir de la machine par défaut.
+- **TUI dans le CLI** : le CLI dépend seulement de `@dessein/tui` ; les deux TUI ne peuvent pas être chargées ensemble.
+- **Barre latérale** : remplace `sidebar.content` par l'état des écrans ; le vrai design vient en phase 2.
+
 ## Questions ouvertes
+
+Les décisions de produit en attente (rapport de plantage, produits OpenCode Go et Console, thèmes d'OpenCode, noms « opencode » restants) sont listées dans `docs/PLAN.md`, « Décisions en attente ».
 
 - Disponibilité du scope npm `@dessein` (à vérifier par l'utilisateur avec `npm org create dessein`).
 - Création de l'organisation GitHub `dessein-dev` (action de l'utilisateur).
