@@ -92,7 +92,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
   },
   commands: [
     Spec.make("upgrade", {
-      description: "Upgrade Dessein to the latest or a specific version",
+      description: "Upgrade Dessein to the latest or a specific version. Not available until Dessein's first release",
       aliases: ["update"],
       params: {
         target: Argument.String("target").pipe(

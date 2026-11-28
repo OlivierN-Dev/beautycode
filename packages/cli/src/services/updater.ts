@@ -120,6 +120,8 @@ export interface Interface {
   readonly removal: (
     method: Method,
   ) => { readonly command: ReadonlyArray<string>; readonly run: Effect.Effect<void, Error> } | undefined
+  /** Dessein (patch #14): set when no update channel exists, so commands refuse before any work. */
+  readonly unavailable?: string
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/cli/Updater") {}
@@ -717,6 +719,28 @@ const make = Effect.gen(function* () {
 })
 
 export const layer = Layer.effect(Service, make)
+
+// Dessein (patch #14): Dessein has no update channel before its first release, and OpenCode's channel
+// (opencode.ai) would install OpenCode. Every update path refuses without a network request; detecting
+// the installation method and removing a package (`dessein uninstall`) stay local and keep working.
+export const unavailableMessage =
+  "Dessein has no update channel yet: updates are not available before Dessein's first release. To get a newer version, build it from source."
+
+const refused = () => Effect.fail(new Error(unavailableMessage))
+
+export function unreleased(updater: Interface): Interface {
+  return Service.of({
+    ...updater,
+    unavailable: unavailableMessage,
+    run: () => Effect.succeed(undefined),
+    check: () => Effect.succeed({ type: "unavailable" as const, message: unavailableMessage }),
+    apply: refused,
+    latest: refused,
+    upgrade: refused,
+  })
+}
+
+export const unreleasedLayer = Layer.effect(Service, Effect.map(make, unreleased))
 
 export * as Updater from "./updater"
 export { action, type Action, type Policy } from "./updater-action"

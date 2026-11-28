@@ -13,6 +13,8 @@ export default Runtime.handler(
     function* (input) {
       intro("Upgrade")
       const updater = yield* Updater.Service
+      // Dessein (patch #14): no update channel before the first release.
+      if (updater.unavailable) return yield* Effect.fail(new Error(updater.unavailable))
       const method = Option.getOrUndefined(input.method) ?? (yield* updater.method())
       if (!method)
         return yield* Effect.fail(
