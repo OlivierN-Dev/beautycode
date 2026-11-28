@@ -312,7 +312,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
 
 **Découpage** validé le 28 novembre 2026. Ordre des blocs : préalables, contenu, socle de rendu (le risque technique principal, levé tôt), `audit`, `lint`, `review` et `guidance`, orchestration, expérience, identité, puis benchmark et publication. Mêmes règles qu'en phase 1 : une tâche tient en moins d'une journée, se termine par un commit, et ses critères de fin se vérifient par une commande ou un test. Les tickets de `.scratch/phase-2-mvp/` sont créés bloc par bloc, au moment de l'attaquer.
 
-- [ ] 2.1 `bun run ci` vert sous Windows
+- [x] 2.1 `bun run ci` vert sous Windows
 - [x] 2.2 Agent `dessein-plan` (Q18)
 - [ ] 2.3 Direction « chaleureux artisanal »
 - [ ] 2.4 Direction « éditorial suisse »
@@ -353,11 +353,7 @@ Chaque tâche tient en moins d'une journée et se termine par un commit. Les cri
   - `binary-test` (3 tests) et `ci` (6 tests : `branding`, `merge-main`, `main`) : ils lancent le binaire `dessein-linux-x64` que construit `bun run ci`, ou de faux exécutables shell, que Windows ne peut pas lancer. Choisir la cible du build selon la plateforme (`dessein-windows-x64`) et écrire les faux exécutables en `.cmd` sous Windows, ou réserver ces tests à Linux et macOS, à décider.
   Ce qui relève du cœur d'OpenCode passe par `PATCHES.md`.
 - **Fini quand :** `bun run ci` sort en 0 sous Windows sans le mode développeur, et toujours sous Linux.
-- **État (28 novembre 2026) :** décidé : le build de `bun run ci` vise la plateforme de la machine, et les tests trouvent le binaire par `hostBinary`. Passent sous Windows : typecheck, oxlint, build, les tests de tous les paquets de `dessein/packages/` (dont `tui`, `ci`, `binary-test`), les tests de patches de `packages/cli` (patch #15). `merge:upstream` résout désormais les conflits de version dans un arbre en CRLF. Restent 3 tests de patches de `packages/core`, qui touchent le cœur :
-  - `test/app-home.test.ts` : sous Windows, aucun dossier `dessein` n'est créé dans le dossier d'état temporaire ;
-  - `test/config/config.test.ts` (d'upstream) : la recherche des dossiers `.claude` et `.agents` en trouve 4 au lieu de 2, sans doute le vrai dossier personnel (Windows lit `USERPROFILE`, pas `HOME`) ;
-  - `test/config/config.test.ts` (d'upstream) : la racine globale par lien symbolique dépasse son délai de 3 s.
-  Puis `check:branding`, qui n'a pas encore tourné sous Windows.
+- **État (28 novembre 2026) :** décidé : le build de `bun run ci` vise la plateforme de la machine, et les tests trouvent le binaire par `hostBinary`. Passent sous Windows : typecheck, oxlint, build, les tests de tous les paquets de `dessein/packages/` (dont `tui`, `ci`, `binary-test`), les tests de patches de `packages/cli`, `packages/core` et `packages/util` (patch #15), et `check:branding`. `merge:upstream` résout désormais les conflits de version dans un arbre en CRLF. Fait : `bun run ci` sort en 0 sous Windows (`9039e5e9e4`). Le passage sous Linux sera vérifié par le workflow GitHub dès que `dessein-dev` existe.
 
 ### 2.2 Agent `dessein-plan` (Q18) — fait
 - Second agent principal, en lecture seule : `agents/dessein-plan.md`, permissions d'écriture limitées à `dessein/BRIEF.md` et `dessein/DECISIONS.md` (`writable` dans `dessein/packages/plugin/src/agents/index.ts`). Tests : `contract-tests/src/plan-agent.test.ts`.
