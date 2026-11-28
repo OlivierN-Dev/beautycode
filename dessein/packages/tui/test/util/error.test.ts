@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { errorFormat, errorMessage } from "../../src/util/error"
+import { cliErrorMessage, errorFormat, errorMessage } from "../../src/util/error"
 
 describe("util.error", () => {
   test("formats native Error instances", () => {
@@ -32,5 +32,15 @@ describe("util.error", () => {
     }
 
     expect(errorMessage(err)).toBe("ResolveMessage: Cannot resolve module")
+  })
+
+  test("model not found points at dessein.json", () => {
+    const message = cliErrorMessage({
+      _tag: "ProviderModelNotFoundError",
+      providerID: "acme",
+      modelID: "missing",
+    })
+    expect(message).toContain("Model not found: acme/missing")
+    expect(message).toContain("Or check your config (dessein.json) provider/model names")
   })
 })
