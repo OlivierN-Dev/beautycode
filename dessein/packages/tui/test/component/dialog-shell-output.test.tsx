@@ -168,7 +168,8 @@ test.each([40, 100])("shell output opens, follows, scrolls, and survives exit at
   const count = app.requests.length
   await Bun.sleep(1100)
   expect(app.requests).toHaveLength(count)
-})
+  // About 5.5 s on Windows, past bun's 5 s default.
+}, 15_000)
 
 test("empty output explains redirection, retries errors, and preserves output after removal", async () => {
   await using app = await setup(100)

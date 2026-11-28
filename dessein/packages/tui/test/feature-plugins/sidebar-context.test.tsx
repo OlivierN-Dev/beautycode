@@ -63,7 +63,8 @@ test("sidebar shows available context usage", async () => {
   try {
     await app.renderOnce()
     expect(app.captureCharFrame()).toContain("Context")
-    expect(app.captureCharFrame()).toContain("1,234 tokens")
+    // The count follows the machine's locale: "1,234" in English, "1 234" in French.
+    expect(app.captureCharFrame()).toMatch(/1\D?234 tokens/)
   } finally {
     app.renderer.destroy()
   }
