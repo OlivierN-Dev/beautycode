@@ -110,10 +110,14 @@ describe("Config", () => {
         ).pipe(
           Effect.andThen(
             Effect.gen(function* () {
-              // The fixture is real: with global enabled the walk finds both.
+              // The fixture is real: with global enabled the walk finds both. On Windows the temporary folder is
+              // inside the user's home, so the walk also reaches the real home: count the fixture's only.
               const config = yield* Config.Service
               const compatibility = yield* config.compatibility!()
-              expect([...compatibility.claude, ...compatibility.agents]).toHaveLength(2)
+              const fixture = [...compatibility.claude, ...compatibility.agents].filter((found) =>
+                found.startsWith(tmp.path),
+              )
+              expect(fixture).toHaveLength(2)
             }).pipe(Effect.provide(testLayer(project, global))),
           ),
           Effect.andThen(
@@ -122,7 +126,13 @@ describe("Config", () => {
             // project walk enabled.
             Effect.gen(function* () {
               const config = yield* Config.Service
-              expect(yield* config.compatibility!()).toEqual({ claude: [], agents: [] })
+              const compatibility = yield* config.compatibility!()
+              // Only the fixture's directories: on Windows the walk also reaches the real home (see above).
+              const inFixture = (found: readonly string[]) => found.filter((entry) => entry.startsWith(tmp.path))
+              expect({ claude: inFixture(compatibility.claude), agents: inFixture(compatibility.agents) }).toEqual({
+                claude: [],
+                agents: [],
+              })
               const watcher = yield* Watcher.Test
               expect(
                 (yield* watcher.subscriptions()).filter((watch) => watch.type === "entries" && watch.path === home),
@@ -872,7 +882,7 @@ describe("Config", () => {
       Effect.gen(function* () {
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const file = path.join(real, process.platform === "linux" ? "dessein.json" : "OpenCode.JSON")
+        const file = path.join(real, process.platform === "linux" ? "dessein.json" : "Dessein.JSON")
         yield* Effect.promise(async () => {
           await fs.mkdir(real)
           await fs.symlink(real, link, "junction")

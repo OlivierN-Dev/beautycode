@@ -17,7 +17,15 @@ test("a fresh home gets only dessein folders, reads dessein.json and loads .dess
   await fs.writeFile(path.join(project, ".dessein", "agents", "designer.md"), "Design the interface.")
   await fs.writeFile(path.join(project, ".opencode", "agents", "stranger.md"), "Not ours.")
 
-  const env: Record<string, string | undefined> = { ...process.env, HOME: home, USERPROFILE: home, TMPDIR: temp }
+  // `os.tmpdir()` reads TMPDIR on Unix, TEMP and TMP on Windows.
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    HOME: home,
+    USERPROFILE: home,
+    TMPDIR: temp,
+    TEMP: temp,
+    TMP: temp,
+  }
   for (const key of Object.keys(env))
     if (key.startsWith("XDG_") || key.startsWith("OPENCODE_") || key.startsWith("DESSEIN_")) delete env[key]
   const child = Bun.spawnSync({
